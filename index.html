@@ -2655,8 +2655,19 @@
     // =========================================================================
     const METERED_APP_NAME = ''; // ตัวอย่าง: 'myapp.metered.live'
     const METERED_API_KEY  = ''; // ตัวอย่าง: 'a1b2c3d4e5f6...'
-    const STATIC_TURN_SERVERS = [
-      // หรือถ้าก๊อปชุด { urls, username, credential } จาก Metered.ca มาวางในนี้แทนก็ได้ครับ
+    const STATIC_TURN_SERVERS = [{
+    urls: "stun:stun.relay.metered.ca:80",
+  },
+  {
+    urls: "turn:global.relay.metered.ca:80",
+    username: "1c862d303faaf53220c25ebd",
+    credential: "nQzi4SEaxWe6CyVG",
+  },
+  {
+    urls: "turn:global.relay.metered.ca:80?transport=tcp",
+    username: "1c862d303faaf53220c25ebd",
+    credential: "nQzi4SEaxWe6CyVG",
+  },
     ];
 
     const BASE_STUN_SERVERS = [
