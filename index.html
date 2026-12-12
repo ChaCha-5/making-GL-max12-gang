@@ -323,6 +323,52 @@
       </div>
     </div>
   </header>
+  <style>
+    [hidden]{display:none!important}
+    .net-action{min-height:34px;border:1px solid #d7cfc3;background:#fff;color:#4b3538;border-radius:10px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.5;white-space:normal}
+    .net-action:hover{border-color:#A82C6D}
+    .net-action.strong{color:white;background:#A82C6D;border-color:#A82C6D}
+    .net-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+    #net-banner{position:sticky;top:57px;z-index:29;max-height:36vh;overflow:auto;background:#fff5dc;color:#623e18;border:1px solid #eed7ac;padding:9px 12px;font-size:13px;line-height:1.55;box-shadow:0 2px 10px #4a281010}
+    #net-banner>div{max-width:980px;margin:auto}
+    #net-text{flex:1 1 220px;overflow-wrap:anywhere}
+    #restore-room,#net-save-box{background:#FDF8FA;border:1px solid #EFE2EA;color:#5C4352;padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.65}
+    #restore-code{margin:3px 0 9px;font-weight:500;overflow-wrap:anywhere}
+    #net-save-box small{display:block;font-size:12px;margin-top:5px}
+    #recovery-import{font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    #open-copy{max-width:100%;font:inherit}
+    #rt-lobby>div:first-child>div{flex-wrap:wrap}
+    #rt-player-list>div:has(.kick-offline-btn){flex-wrap:wrap}
+    #rt-player-list .kick-offline-btn{min-height:29px;flex-shrink:0}
+    #rt-player-list>div:has(.kick-offline-btn)>.min-w-0{min-width:55px}
+    @media(max-width:440px){
+      header>div:first-child{gap:4px;padding-inline:10px}
+      header nav button.nav-btn{padding-inline:8px}
+      header>div>div:last-child{gap:0}
+      header>div>div:first-child{flex-shrink:0}
+      header h1{display:none}
+      #rt-lobby{padding:12px}
+      #rt-lobby>div:first-child>div:first-child>div{flex-wrap:wrap}
+      #rt-player-list>div:has(.kick-offline-btn){grid-column:span 2}
+    }
+    @media(max-width:364px){
+      header>div>div:first-child{display:none}
+      header nav button.nav-btn{padding-inline:6px}
+    }
+    @media(max-height:440px){#net-banner{position:relative;top:0;max-height:none}}
+    html.dark #restore-room,html.dark #net-save-box{color:#ffead7;background:#332430;border-color:#5b4c40}
+    #recovery-import input::file-selector-button{border:1px solid #d6c7be;color:#63393d;border-radius:8px;background:#fff;padding:6px 10px;cursor:pointer}
+  </style>
+  <div id="net-banner" hidden>
+    <div class="net-actions"><span id="net-text" role="status" aria-live="polite"></span>
+      <button type="button" id="net-lobby" class="net-action">จัดการที่นั่ง</button>
+      <button type="button" id="net-retry" class="net-action">ลองเชื่อมต่อทันที</button>
+      <button type="button" id="net-backup" class="net-action">สำรองห้อง</button>
+      <button type="button" id="net-change" class="net-action">ย้ายเกมไปรหัสใหม่</button>
+      <button type="button" id="net-exit" class="net-action">ออกจากห้อง</button>
+    </div>
+  </div>
+
 
   <!-- Main Container -->
   <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -364,6 +410,21 @@
         <!-- REAL-TIME ONLINE PANEL -->
         <div id="realtime-panel" class="space-y-4 pt-4 border-t border-[#F5EAF1]">
           <div id="rt-entry" class="space-y-4">
+            <div id="restore-room" hidden>
+              <strong>ห้องล่าสุดที่คุณเป็นหัวหน้าห้อง</strong>
+              <p id="restore-code"></p>
+              <div class="net-actions">
+                <button id="restore-host" class="net-action strong" type="button">เปิดห้องเดิม</button>
+                <button id="save-previous" class="net-action" type="button">สำรองห้อง</button>
+                <button id="drop-copy" class="net-action" type="button">ลบเซฟ</button>
+              </div>
+            </div>
+            <details id="recovery-import">
+              <summary style="cursor:pointer">หัวหน้าห้อง • เปิดจากไฟล์สำรอง</summary>
+              <p style="margin:8px 0">ปิดแท็บหัวหน้าห้องเดิมก่อน ใช้เฉพาะไฟล์ที่คุณสำรองไว้เอง เพราะมีไพ่ของทุกคนและข้อมูลสิทธิ์เข้าห้อง</p>
+              <input id="open-copy" type="file" accept=".json,application/json" aria-label="เลือกสำเนาห้อง">
+            </details>
+
             <div>
               <label for="rt-nickname" class="block text-xs font-semibold text-[#5C4352] mb-1.5">1. ตั้งชื่อเล่นของคุณ</label>
               <input id="rt-nickname" type="text" maxlength="20" placeholder="เช่น ฟ้าใส, มิ้นท์, พีช..." value="ฟ้าใส"
@@ -414,11 +475,19 @@
               </div>
             </div>
 
+            <div id="net-save-box" hidden>
+              <div class="net-actions"><strong id="net-save-status"></strong>
+                <button type="button" id="keep-awake" class="net-action" hidden>เปิดจอค้างไว้</button>
+                <button type="button" id="save-host-copy" class="net-action">สำรองห้องเป็นไฟล์</button>
+              </div>
+              <small>หากหน้าเกมปิด ให้กลับมาเปิดห้องเดิมด้วยเบราว์เซอร์นี้ เก็บไฟล์สำรองไว้ส่วนตัว เพราะมีไพ่และข้อมูลสิทธิ์ของทุกคน</small>
+            </div>
+            <button id="resume-table" class="net-action strong" type="button" hidden>กลับไปที่โต๊ะเดิม</button>
             <div>
               <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold text-[#281822]">ผู้เล่นในห้อง (<span id="rt-player-count">1</span>/12)</span>
                 <span class="text-[11px] text-emerald-700 font-medium flex items-center gap-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> เชื่อมต่อแล้ว
+                  <span id="lobby-ready">รอเชื่อมต่อ</span>
                 </span>
               </div>
               <div id="rt-player-list" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
@@ -853,9 +922,16 @@
         <p id="summary-ending-badge" class="text-sm font-semibold text-[#5C4352]"></p>
       </div>
 
-      <div class="rounded-xl bg-[#FDF8FA] border border-[#EFE2EA] p-4 space-y-2">
-        <div class="text-[11px] font-semibold text-[#7D6272] uppercase tracking-wider">บันทึกเส้นเรื่องทั้งหมด</div>
-        <div id="summary-timeline-list" class="space-y-1.5 text-sm text-[#281822] max-h-52 overflow-y-auto pr-1"></div>
+            <div class="rounded-xl bg-[#FDF8FA] border border-[#EFE2EA] p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-[11px] font-semibold text-#7D6272 uppercase tracking-wider">บันทึกเส้นเรื่องทั้งหมด</div>
+          <div class="inline-flex items-center gap-1 bg-white p-0.5 rounded-lg border border-[#EFE2EA]">
+            <button id="btn-summary-mode-cards" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#281822] text-white transition">🃏 รายการการ์ด</button>
+            <button id="btn-summary-mode-story" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-[#5C4352] hover:text-[#281822] transition">📖 อ่านเรื่องต่อกัน</button>
+          </div>
+        </div>
+        <div id="summary-timeline-list" class="space-y-1.5 text-sm text-[#281822] max-h-56 overflow-y-auto pr-1"></div>
+        <div id="summary-story-reader" class="hidden space-y-3 bg-white rounded-xl border border-[#EFE2EA] p-4 text-sm text-[#281822] leading-relaxed max-h-64 overflow-y-auto"></div>
       </div>
 
       <div class="space-y-2">
@@ -924,7 +1000,7 @@
       document.getElementById('portrait-modal-role').textContent = charObj.role || '';
       document.getElementById('portrait-modal-bg').textContent = charObj.background || charObj.desc || '';
       document.getElementById('modal-portrait').classList.remove('hidden');
-      lucide.createIcons();
+      window.lucide?.createIcons();
     }
 
         const PACKS = [
@@ -2648,26 +2724,20 @@
     // =========================================================================
     // 4. APPLICATION STATE & REAL-TIME PEERJS NETWORKING
     // =========================================================================
-    const PEER_PREFIX = 'makinggl-rt-';
+    const PEER_PREFIX = 'makinggl-rt-v2-';
     // =========================================================================
-    // ตั้งค่า Metered.ca TURN Server (แก้ปัญหาเพื่อนเข้าห้องไม่ได้จาก Wi-Fi / เน็ตบล็อก P2P)
-    // วิธีใช้: สมัครฟรีที่ https://www.metered.ca/stun-turn แล้วเอา App Name กับ API Key มาวางด้านล่าง
-    // =========================================================================
+    // NETWORK SETTINGS • STUN / TURN
+    // STUN ตั้งไว้แล้วด้านล่าง เพิ่มรายการใน BASE_STUN_SERVERS ได้
+    // TURN เลือกทางใดทางหนึ่ง ถ้าเผยแพร่สาธารณะควรใช้ TURN_CREDENTIALS_URL
+    // ให้ระบบของคุณส่งคืนข้อมูลชั่วคราวเป็น [{ urls, username, credential }]
+    // อย่าใส่รหัสลับถาวรลงใน HTML ที่แจกให้ผู้เล่น
+    const TURN_CREDENTIALS_URL = '';
+    // ตัวเลือกเดิมสำหรับ Metered เฉพาะคีย์ที่อนุญาตให้เปิดเผยฝั่งเว็บได้
     const METERED_APP_NAME = ''; // ตัวอย่าง: 'myapp.metered.live'
     const METERED_API_KEY  = ''; // ตัวอย่าง: 'a1b2c3d4e5f6...'
-    const STATIC_TURN_SERVERS = [{
-    urls: "stun:stun.relay.metered.ca:80",
-  },
-  {
-    urls: "turn:global.relay.metered.ca:80",
-    username: "1c862d303faaf53220c25ebd",
-    credential: "nQzi4SEaxWe6CyVG",
-  },
-  {
-    urls: "turn:global.relay.metered.ca:80?transport=tcp",
-    username: "1c862d303faaf53220c25ebd",
-    credential: "nQzi4SEaxWe6CyVG",
-  },
+    const STATIC_TURN_SERVERS = [
+      // ใส่ข้อมูล TURN ที่อนุญาตให้แจกได้และมีอายุจำกัด ตัวอย่างรูปแบบ
+      // { urls: ['turn:relay.example.com:3478','turns:relay.example.com:443?transport=tcp'], username: 'USERNAME', credential: 'CREDENTIAL' },
     ];
 
     const BASE_STUN_SERVERS = [
@@ -2685,38 +2755,45 @@
       if (_cachedIceServers && (now - _cachedIceFetchedAt) < 10 * 60 * 1000) {
         return {
           secure: true,
-          config: { iceServers: _cachedIceServers, iceCandidatePoolSize: 4 }
+          config: { iceServers: _cachedIceServers, iceCandidatePoolSize: 0 }
         };
       }
 
-      let servers = [...BASE_STUN_SERVERS, ...STATIC_TURN_SERVERS];
+      // Ignore incomplete optional TURN entries so the base STUN list remains usable.
+      const validExtras=list=>Array.isArray(list) ? list.filter(server=>{
+        const urls=Array.isArray(server?.urls)?server.urls:[server?.urls];
+        return urls.length>0 && urls.every(u=>typeof u==='string' &&
+          (/^stuns?:[^\s/]+$/i.test(u) || (/^turns?:[^\s/]+$/i.test(u) &&
+           typeof server.username==='string' && server.username && typeof server.credential==='string' && server.credential)));
+      }) : [];
+      let servers = [...BASE_STUN_SERVERS, ...validExtras(STATIC_TURN_SERVERS)];
       const rawApp = (METERED_APP_NAME || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
       const rawKey = (METERED_API_KEY || '').trim();
 
-      if (rawApp && rawKey) {
+      if (TURN_CREDENTIALS_URL || (rawApp && rawKey)) {
         const host = rawApp.includes('.') ? rawApp : `${rawApp}.metered.live`;
-        const url = `https://${host}/api/v1/turn/credentials?apiKey=${encodeURIComponent(rawKey)}`;
+        const url = TURN_CREDENTIALS_URL || `https://${host}/api/v1/turn/credentials?apiKey=${encodeURIComponent(rawKey)}`;
+        let tid;
         try {
           const ctrl = new AbortController();
-          const tid = setTimeout(() => ctrl.abort(), 4500);
+          tid = setTimeout(() => ctrl.abort(), 4500);
           const res = await fetch(url, { signal: ctrl.signal });
-          clearTimeout(tid);
           if (res.ok) {
             const turnList = await res.json();
             if (Array.isArray(turnList) && turnList.length > 0) {
-              servers = [...BASE_STUN_SERVERS, ...turnList, ...STATIC_TURN_SERVERS];
+              servers = [...BASE_STUN_SERVERS, ...validExtras(turnList), ...validExtras(STATIC_TURN_SERVERS)];
             }
           }
         } catch (err) {
-          console.warn('Metered TURN fetch failed, falling back to STUN:', err);
-        }
+          console.warn('[Making GL] TURN unavailable, using configured fallback servers');
+        } finally {clearTimeout(tid);}
       }
 
       _cachedIceServers = servers;
-      _cachedIceFetchedAt = now;
+      _cachedIceFetchedAt = TURN_CREDENTIALS_URL || (rawApp && rawKey) ? 0 : now;
       return {
         secure: true,
-        config: { iceServers: servers, iceCandidatePoolSize: 4 }
+        config: { iceServers: servers, iceCandidatePoolSize: 0 }
       };
     }
 
@@ -2725,12 +2802,12 @@
       try {
         let cid = localStorage.getItem(key);
         if (!cid) {
-          cid = 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+          cid = 'c_' + Array.from(crypto.getRandomValues(new Uint8Array(16)), n=>n.toString(16).padStart(2,'0')).join('');
           localStorage.setItem(key, cid);
         }
         return cid;
       } catch (e) {
-        return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        return 'c_' + Array.from(crypto.getRandomValues(new Uint8Array(16)), n=>n.toString(16).padStart(2,'0')).join('');
       }
     }
 
@@ -2740,6 +2817,7 @@
     function saveGuestSession(roomCode, name, isSpectator = false) {
       try {
         localStorage.setItem(GUEST_SESSION_KEY, JSON.stringify({
+          roomUid: rt.roomUid,
           roomCode: String(roomCode || '').toUpperCase(),
           name: String(name || 'ผู้เล่น'),
           isSpectator: !!isSpectator,
@@ -2781,7 +2859,7 @@
       intentionalLeave: false,
       reconnectTimer: null,
       reconnectAttempts: 0,
-      reconnecting: false
+      ready: false, roomUid: '', token: '', reconnecting: false
     };
 
     const state = {
@@ -2831,231 +2909,619 @@
       el.textContent = msg;
     }
 
-    function cleanupPeer(preserveReconnect = false) {
-      if (rt.reconnectTimer) {
-        clearTimeout(rt.reconnectTimer);
-        rt.reconnectTimer = null;
+    // Online recovery. Room identity, signaling and live data channels have independent lifetimes.
+    const HOST_SAVE_KEY = PEER_PREFIX + 'host_save';
+    const HOST_TAB_KEY = PEER_PREFIX + 'host_tab';
+    const validCode = code => typeof code === 'string' && /^[A-Z0-9]{5}$/.test(code);
+    const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,'0')).join('');
+    const elById = id => document.getElementById(id);
+    const online = () => navigator.onLine !== false;
+    const silentClose = obj => { try { obj?.close(); } catch (_) {} };
+    const attemptDelay = n => Math.min(12000, 900 * 1.65 ** Math.min(n,7)) + Math.random()*700;
+    const TICK_MS = 8000, LOST_MS = 48000, OPEN_MS = 18000;
+    let netGeneration = 0, signalRetry, signalWatch, connectWatch, heartbeat, openAttempt = 0;
+    let saveWarning = false, lastSync = 0, lastPulse = 0, lockRelease = null;
+    let blockReason = '', signalReason = '', wasEstablished = false, pending = false;
+    let pendingCode = '', newCodeRequest = false;
+    const sendData = (conn, msg) => {
+      if (!conn?.open) return false;
+      try { conn.send(msg); return true; } catch (_) { return false; }
+    };
+    // Screen wake lock is optional. A backgrounded tab can still be suspended by the OS.
+    let keepAwake=false, screenLock=null, wakePending=false;
+    async function syncWakeLock(){
+      if(!navigator.wakeLock)return;
+      const b=elById('keep-awake');
+      b.hidden=rt.role!=='host';
+      b.setAttribute('aria-pressed',String(keepAwake));
+      b.textContent=keepAwake?'อนุญาตให้จอดับ':'เปิดจอค้างไว้';
+      if(!keepAwake||rt.role!=='host'||document.hidden){
+        const old=screenLock;screenLock=null;
+        if(old)try{await old.release();}catch(_){}
+        return;
       }
-      try {
-        if (rt.hostConn) rt.hostConn.close();
-        rt.conns.forEach((c) => { try { c.close(); } catch (e) {} });
-        rt.conns.clear();
-        if (rt.peer) rt.peer.destroy();
-      } catch (e) {}
-      rt.peer = null;
-      rt.hostConn = null;
-      if (!preserveReconnect) {
-        rt.role = null;
-        rt.roomCode = '';
-        rt.myPeerId = '';
-        rt.roster = [];
-        rt.spectators = [];
-        rt.isSpectator = false;
-        rt.reconnecting = false;
-        rt.reconnectAttempts = 0;
+      if(wakePending||screenLock)return;
+      wakePending=true;
+      try{
+        const w=await navigator.wakeLock.request('screen');
+        if(!keepAwake||rt.role!=='host'||document.hidden){await w.release();return;}
+        screenLock=w;
+        w.addEventListener('release',()=>{
+          if(screenLock!==w)return;
+          screenLock=null;
+          if(!document.hidden){keepAwake=false;syncWakeLock();}
+        });
+      }catch(_){
+        if(!document.hidden){
+          keepAwake=false;b.textContent='เปิดจอค้างไว้';b.setAttribute('aria-pressed','false');
+          showToast('อุปกรณ์ไม่อนุญาตให้เปิดจอค้างไว้ กรุณาอย่าล็อกจอระหว่างเป็นหัวหน้าห้อง');
+        }
+      }finally{wakePending=false;}
+    }
+    function clearStaleInvite(code) {
+      try{
+        const u=new URL(location.href);
+        if(u.searchParams.has('room') && u.searchParams.get('room')!==code){
+          u.searchParams.delete('room');history.replaceState(history.state,'',u);
+        }
+      }catch(_){}
+    }
+    function refreshNotice() {
+      const message = blockReason || signalReason;
+      const waiting = rt.role==='guest' && !rt.ready;
+      elById('lobby-ready').textContent = rt.ready && online() ? 'เชื่อมต่อแล้ว' : 'รอเชื่อมต่อ';
+      elById('lobby-ready').style.color = rt.ready && online() ? '#047857' : '#b45309';
+      elById('btn-rt-copy-link').disabled=!rt.ready || !online();
+      elById('btn-rt-switch-role').disabled=!rt.ready || !online();
+      elById('net-lobby').hidden=!(offlineVisible() && state.view!=='setup');
+      function offlineVisible(){return rt.role==='host'&&rt.roster.some(r=>r.offline)&&!!state.game;}
+
+      const offline = rt.role==='host' ? rt.roster.filter(r=>r.offline).map(r=>r.name) : [];
+      const items = [];
+      if (message) {
+        items.push(message);
+        elById('toast').classList.add('hidden');
       }
+      if (offline.length && state.game && !state.game.finished)
+        items.push(offline.length>2?'รอเพื่อนกลับเข้าห้องอีก '+offline.length+' คน':'รอ '+offline.join(' และ ')+' กลับเข้าห้อง');
+      if (rt.role==='host' && saveWarning) items.push('บันทึกอัตโนมัติไม่ได้ โปรดดาวน์โหลดสำเนาห้องก่อนปิดหน้านี้');
+      elById('net-banner').hidden = !items.length;
+      elById('net-text').textContent = items.join('  ·  ');
+      elById('net-retry').hidden = !message || !online() || !rt.role;
+      elById('net-exit').hidden = !rt.role || (!message && !waiting);
+      elById('net-backup').hidden = rt.role!=='host' || !wasEstablished;
+      elById('net-change').hidden = !(rt.role==='host' && wasEstablished && signalReason && online());
+      elById('net-save-box').hidden = rt.role!=='host' || !wasEstablished;
+      elById('net-save-status').textContent = saveWarning ? 'บันทึกอัตโนมัติไม่ได้' : 'บันทึกห้องไว้ในเบราว์เซอร์นี้แล้ว';
+      const status = elById('header-conn-pill');
+      if (message && rt.role) {
+        status.className='hidden sm:inline-flex px-2 py-1 rounded-full text-xs bg-amber-100 text-amber-900';
+        status.textContent='กำลังเชื่อมต่อ • '+rt.roomCode;
+      }
+      if (rt.role && state.game) elById('badge-room-mode').textContent =
+        (message ? '🟠 ' : '🟢 ')+'ห้อง '+rt.roomCode+' • '+(rt.role==='host'?'หัวหน้าห้อง':rt.isSpectator?'คนดู':'ผู้เล่น');
+    }
+    function setConnectionMessage(msg='') {
+      blockReason=msg;
       updateHeaderConnPill();
+      refreshNotice();
     }
-
-    async function createRealtimeHost() {
-      if (typeof Peer === 'undefined') {
-        setRtStatus('ไม่สามารถโหลดระบบเชื่อมต่อออนไลน์ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือใช้โหมดเล่นเครื่องเดียว', true);
-        return;
+    function resetLinkTimers() {
+      for (const id of [signalRetry,signalWatch,connectWatch,rt.reconnectTimer]) clearTimeout(id);
+      clearInterval(heartbeat);
+      signalRetry=signalWatch=connectWatch=rt.reconnectTimer=heartbeat=null;
+      signalReason='';
+    }
+    function retireTransport() {
+      ++netGeneration;
+      resetLinkTimers();
+      const old=rt.peer, guest=rt.hostConn, all=Array.from(rt.conns.values());
+      rt.peer=rt.hostConn=null;
+      rt.conns.clear();
+      rt.ready=false;
+      silentClose(guest);
+      all.forEach(silentClose);
+      try { old?.destroy(); } catch (_) {}
+    }
+    function exitRoom(keepSession=false, message='ออกจากห้องแล้ว') {
+      if (rt.role==='host') {
+        pauseForDrop();
+        checkpointRoom();
+        rt.conns.forEach(c=>sendData(c,{type:'host_away'}));
+        try { sessionStorage.removeItem(HOST_TAB_KEY); } catch (_) {}
+      } else if (rt.role==='guest') {
+        if(!keepSession) clearGuestSession();
+        sendData(rt.hostConn,{type:'leave'});
       }
-      cleanupPeer();
-      const name = (document.getElementById('rt-nickname').value || 'หัวหน้าห้อง').trim() || 'หัวหน้าห้อง';
-      rt.myName = name;
-      const code = generateRoomCode();
-      setRtStatus('กำลังสร้างห้องออนไลน์เรียลไทม์...');
-
-      const peerConfig = await getPeerConfigWithTurn();
-      const peer = new Peer(PEER_PREFIX + code, peerConfig);
-      rt.peer = peer;
-
-      peer.on('open', (id) => {
-        rt.role = 'host';
-        rt.roomCode = code;
-        rt.myPeerId = id;
-        rt.roster = [{ peerId: id, clientId: rt.myClientId, name, isHost: true, offline: false }];
-        setRtStatus('');
-        playSound('squee');
-        showToast(`สร้างห้อง ${code} สำเร็จ! ส่งลิงก์ชวนเพื่อนได้เลย`);
-        updateHeaderConnPill();
-        renderSetupView();
+      rt.intentionalLeave=true;keepAwake=false;syncWakeLock();
+      retireTransport();
+      if (lockRelease) {lockRelease();lockRelease=null;}
+      stopTimer();
+      state.game=null;
+      elById('modal-summary').classList.add('hidden');
+      Object.assign(rt,{role:null,roomCode:'',myPeerId:'',myClientId:MY_CLIENT_ID,roomUid:'',token:'',isSpectator:false,roster:[],spectators:[],reconnectAttempts:0,reconnecting:false});
+      pending=false; pendingCode=''; newCodeRequest=false; wasEstablished=false;
+      saveWarning=false; openAttempt=0;
+      setConnectionMessage(); switchView('setup');setRtStatus(message);showToast(message);
+    }
+    function leaveRoom() {
+      if (rt.role==='host' && wasEstablished && !confirm(saveWarning ?
+          'ยังบันทึกห้องลงเครื่องไม่ได้ หากออกตอนนี้เกมอาจหาย ต้องการออกหรือไม่' :
+          'พักห้องนี้ไว้ก่อนหรือไม่ เพื่อนจะต้องรอจนกว่าคุณจะเปิดห้องเดิมอีกครั้ง')) return;
+      exitRoom();
+    }
+    function getHostCopy() {
+      return {format:'makinggl-rt-2',savedAt:Date.now(),code:rt.roomCode,roomUid:rt.roomUid,
+        token:rt.token,config:state.config,game:state.game,roster:rt.roster};
+    }
+    function readyCopy(s) {
+      if (!s || s.format!=='makinggl-rt-2' || !validCode(s.code) ||
+          ![s.roomUid,s.token].every(x=>typeof x==='string' && /^[a-f0-9]{32}$/.test(x)) ||
+          s.config?.mode!=='realtime' || !Array.isArray(s.config.selectedPacks) || !Array.isArray(s.config.playerNames) ||
+          !Array.isArray(s.roster) || s.roster.length>12 || s.roster.filter(x=>x.isHost).length!==1 ||
+          !s.roster.every(r=>typeof r.name==='string' && typeof r.peerId==='string' && typeof r.clientId==='string') ||
+          new Set(s.roster.map(r=>r.clientId)).size!==s.roster.length) return false;
+      const g=s.game;
+      if (g===null) return true;
+      return g && !g.isGuestView && Array.isArray(g.players) && g.players.length===s.roster.length &&
+        Number.isInteger(g.currentTurn) && !!g.players[g.currentTurn] && Array.isArray(g.timeline) &&
+        Array.isArray(g.deck) && g.mvpVotes && g.charA && g.charB && g.revealedSecrets &&
+        g.players.every(p=>Array.isArray(p.hand) && s.roster.some(r=>p.clientId===r.clientId && p.peerId===r.peerId));
+    }
+    function readHostCopy() {
+      try {
+        const val=JSON.parse(localStorage.getItem(HOST_SAVE_KEY));
+        return readyCopy(val) ? val : null;
+      } catch (_) { return null; }
+    }
+    function checkpointRoom() {
+      if (rt.role!=='host'||!wasEstablished||rt.intentionalLeave||state.config.mode!=='realtime'||state.game?.isGuestView) return;
+      const previous=saveWarning;
+      try {
+        localStorage.setItem(HOST_SAVE_KEY,JSON.stringify(getHostCopy()));
+        saveWarning=false;
+        try {sessionStorage.setItem(HOST_TAB_KEY,rt.roomUid);} catch (_) {}
+      } catch (_) { saveWarning=true; }
+      if (previous!==saveWarning) refreshNotice();
+    }
+    function showRestorePanel() {
+      const copy=readHostCopy();
+      elById('restore-room').hidden=!copy;
+      if (copy) {
+        elById('restore-code').textContent='ห้อง '+copy.code+' • '+(copy.game ?
+          (copy.game.finished ? 'จบเกมแล้ว' : 'ตาของ '+copy.game.players[copy.game.currentTurn].name)+' • ลงการ์ดแล้ว '+copy.game.timeline.length+' ใบ' :
+          'รอเริ่มเกม')+' • '+new Date(copy.savedAt).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'});
+      }
+    }
+    function downloadHostCopy() {
+      const copy=rt.role==='host'&&wasEstablished ? getHostCopy() : readHostCopy();
+      if (!copy) return;
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(copy)],{type:'application/json'}));
+      a.download='MakingGL-private-'+copy.code+'-'+Date.now()+'.json';
+      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+      showToast('เก็บไฟล์นี้ไว้กับหัวหน้าห้องเท่านั้น ภายในมีมือไพ่และสิทธิ์ของทุกคน');
+    }
+    async function importHostCopy(event) {
+      const f=event.target.files[0];event.target.value='';
+      if(!f || rt.role || pending) return;
+      try {
+        if (f.size>6000000) throw Error();
+        const copy=JSON.parse(await f.text(),(k,v)=>{
+          if(['__proto__','prototype','constructor'].includes(k)) throw Error();
+          return v;
+        });
+        if(!readyCopy(copy)) throw Error();
+        if (!confirm('เปิดห้อง '+copy.code+' จากสำเนานี้และแทนที่เซฟห้องล่าสุดหรือไม่ ใช้เฉพาะไฟล์ที่คุณสำรองเอง และปิดแท็บหัวหน้าห้องเดิมก่อน'))return;
+        createRealtimeHost(copy);
+      }catch(_){showToast('เปิดสำเนาห้องไม่ได้ กรุณาเลือกไฟล์ JSON ที่บันทึกจากเกมรุ่นนี้');}
+    }
+    function pauseForDrop() {
+      const g=state.game;
+      if(!g || !g.timerRunning)return;
+      if(g.timerRunning && g.timerDeadline) g.timerLeft=Math.min(g.timerLeft, Math.max(1,Math.ceil((g.timerDeadline-Date.now())/1000)));
+      stopTimer(); updateTimerDisplay();
+      if(rt.role==='host')broadcastTimerSync();
+    }
+    function broadcastToRoom(payload) {
+      for(const c of rt.conns.values()){
+        if(!sendData(c,payload))queueMicrotask(()=>dropSeat(c));
+      }
+    }
+    function rebindSeat(row,next) {
+      const old=row.peerId, g=state.game;
+      const p=g?.players.find(p=>p.clientId===row.clientId);
+      if(p) {
+        p.peerId=next;
+        if(old!==next && Object.prototype.hasOwnProperty.call(g.mvpVotes,old)){
+          g.mvpVotes[next]=g.mvpVotes[old];delete g.mvpVotes[old];
+        }
+      }
+      row.peerId=next;
+      row.offline=false;
+    }
+    function startPulse(gen) {
+      lastPulse=Date.now();
+      clearInterval(heartbeat);
+      heartbeat=setInterval(()=>{
+        if(gen!==netGeneration || !online())return;
+        const now=Date.now(),wake=now-lastPulse>TICK_MS*2.5;
+        lastPulse=now;
+        if(rt.role==='host'){
+          for(const c of rt.conns.values()){
+            if(wake||document.hidden)c._seen=now;
+            if(now-c._seen>LOST_MS || !sendData(c,{type:'ping'})) dropSeat(c);
+          }
+        }else if(rt.ready && rt.hostConn){
+          if(wake||document.hidden)lastSync=now;
+          if(now-lastSync>LOST_MS||!sendData(rt.hostConn,{type:'ping'}))guestFailure();
+        }
+      },TICK_MS);
+    }
+    // Loss of the signaling socket does not imply loss of the WebRTC data channels.
+    function restoreSignal(peer,gen,urgent=false) {
+      if(gen!==netGeneration||rt.intentionalLeave||rt.peer!==peer||signalWatch)return;
+      if(peer.destroyed){transportFailure();return;}
+      if(!peer.disconnected && peer.open) {signalReason='';setConnectionMessage(blockReason);return;}
+      signalReason='กำลังต่อกับระบบห้อง '+rt.roomCode+' อีกครั้ง ผู้ที่ยังเชื่อมถึงกันเล่นต่อได้';
+      refreshNotice();
+      if (signalRetry&&!urgent)return;
+      clearTimeout(signalRetry);
+      signalRetry=setTimeout(()=>{
+        signalRetry=null;
+        if(gen!==netGeneration||!online())return;
+        if(peer.destroyed)return transportFailure();
+        if(!peer.disconnected && peer.open){signalReason='';setConnectionMessage(blockReason);return;}
+        signalWatch=setTimeout(()=>{
+          signalWatch=null;
+          if(gen!==netGeneration)return;
+          if(!peer.open) {
+            try{if(!peer.disconnected)peer.disconnect();}catch(_){}
+            restoreSignal(peer,gen);
+          }
+        },OPEN_MS);
+        try{if(peer.disconnected)peer.reconnect();}
+        catch(_){clearTimeout(signalWatch);signalWatch=null;restoreSignal(peer,gen);}
+      },urgent?50:attemptDelay(openAttempt++));
+    }
+    function attachSignals(peer,gen,firstOpen) {
+      let opened=false;
+      const current=()=>gen===netGeneration && peer===rt.peer && !rt.intentionalLeave;
+      peer.on('open',id=>{
+        if(!current())return;
+        clearTimeout(signalWatch);clearTimeout(signalRetry);signalWatch=signalRetry=null;
+        signalReason='';openAttempt=0;
+        if(!opened){opened=true;firstOpen(id);}
+        else setConnectionMessage(blockReason);
       });
-
-      peer.on('connection', (conn) => {
-        conn.on('data', (msg) => handleHostIncoming(conn, msg));
-        conn.on('close', () => {
-          if (rt.conns.get(conn.peer) === conn) {
-            rt.conns.delete(conn.peer);
-          }
-          const leftSpec = rt.spectators.find((s) => s.peerId === conn.peer);
-          if (leftSpec) {
-            rt.spectators = rt.spectators.filter((s) => s.peerId !== conn.peer);
-            broadcastLobby();
-            if (state.game) broadcastGameState();
-            updateHeaderConnPill();
-            renderSetupView();
-            if (state.view === 'play') renderPlayView();
-            return;
-          }
-          const left = rt.roster.find((r) => r.peerId === conn.peer);
-          if (left && !left.isHost) {
-            if (conn._explicitLeave) {
-              rt.roster = rt.roster.filter((r) => r.peerId !== conn.peer);
-              showToast(`${left.name} ออกจากห้องแล้ว`);
-            } else {
-              // Keep seat reserved so player returns to their exact same slot & hand!
-              left.offline = true;
-              showToast(`⚠️ ${left.name} สัญญาณหลุดชั่วคราว — ล็อกตัวเดิมรอเชื่อมต่อกลับอยู่`);
+      const lost=()=>{
+        if(!current())return;
+        clearTimeout(signalWatch);signalWatch=null;
+        if(!opened || peer.destroyed || (rt.role==='guest'&&!rt.ready))transportFailure();
+        else restoreSignal(peer,gen);
+      };
+      peer.on('disconnected',lost);
+      peer.on('close',()=>{if(current()) transportFailure();});
+      peer.on('error',err=>{
+        if(!current())return;
+        const kind=err?.type||'network';
+        console.warn('[Making GL] PeerJS',kind);
+        if(kind==='unavailable-id' && !opened && rt.role==='host' && (!wasEstablished||newCodeRequest)) {
+          pendingCode=generateRoomCode();return transportFailure();
+        }
+        if(kind==='peer-unavailable'||kind==='webrtc'){
+          if(rt.role==='guest'&&!rt.ready)guestFailure();
+          return;
+        }
+        if(!opened || peer.destroyed)return transportFailure(kind);
+        // PeerJS emits "network" before "disconnected". Let it settle before retrying.
+        setTimeout(()=>{if(current() && (peer.disconnected || peer.destroyed || !peer.open)) lost();},100);
+      });
+    }
+    function transportFailure(kind='') {
+      if(rt.role==='guest') return guestFailure();
+      if(rt.role!=='host'||rt.intentionalLeave||rt.reconnectTimer)return;
+      pauseForDrop(); retireTransport();
+      rt.roster.forEach(r=>{if(!r.isHost)r.offline=true;});rt.spectators=[];
+      checkpointRoom();
+      const n=++rt.reconnectAttempts;
+      signalReason=kind==='unavailable-id'?'รหัสห้อง '+rt.roomCode+' ยังถูกใช้อยู่ กรุณาปิดแท็บหัวหน้าห้องเดิม ระบบจะลองรหัสเดิมอีกครั้ง':
+        'กำลังเปิดห้อง '+(pendingCode||rt.roomCode)+' อีกครั้ง • ครั้งที่ '+n;
+      setConnectionMessage(online()?'':'อินเทอร์เน็ตขาดหาย รอเชื่อมต่อห้องเดิม');
+      renderSetupView();
+      const gen=netGeneration;
+      rt.reconnectTimer=setTimeout(()=>{if(gen===netGeneration&&online())dialHost();},attemptDelay(n));
+    }
+    async function createRealtimeHost(copy=null) {
+      if(rt.role||pending)return;
+      if(typeof Peer==='undefined')return setRtStatus('โหลด PeerJS ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วโหลดหน้าอีกครั้ง',true);
+      if(!copy && readHostCopy() && !confirm('สร้างห้องใหม่และแทนที่เซฟห้องล่าสุดหรือไม่ หากต้องการเล่นต่อ ให้เลือก “เปิดห้องเดิม”'))return;
+      pending=true;
+      if(navigator.locks?.request){
+        const granted=await new Promise(resolve=>{
+          navigator.locks.request(HOST_SAVE_KEY,{ifAvailable:true},lock=>{
+            if(!lock){resolve(false);return;}
+            return new Promise(done=>{lockRelease=done;resolve(true);});
+          }).catch(()=>resolve(true));
+        });
+        if(!granted){pending=false;return setRtStatus('มีแท็บหัวหน้าห้องเปิดอยู่แล้ว กรุณากลับไปเล่นในแท็บนั้น หรือปิดแท็บเดิมก่อนเปิดห้องนี้',true);}
+      }
+      pending=false;
+      clearGuestSession();
+      clearStaleInvite(null);
+      stopTimer(); state.game=null;
+      rt.role='host';rt.intentionalLeave=false;rt.reconnectAttempts=0;
+      wasEstablished=!!copy;
+      rt.roomUid=copy?.roomUid||uid();rt.token=copy?.token||uid();
+      rt.roomCode=copy?.code||generateRoomCode();
+      rt.myPeerId=PEER_PREFIX+rt.roomCode;
+      rt.myName=(elById('rt-nickname').value.trim()||'หัวหน้าห้อง').slice(0,20);
+      rt.roster=copy?.roster||[{peerId:rt.myPeerId,clientId:MY_CLIENT_ID,name:rt.myName,isHost:true,offline:false}];
+      if(copy) {
+        state.config=copy.config;state.game=copy.game;
+        const me=rt.roster.find(r=>r.isHost);
+        rt.myClientId=me.clientId;rt.myName=me.name;
+        elById('rt-nickname').value=me.name;
+        rt.roster.forEach(r=>r.offline=!r.isHost);
+        if(state.game){
+          const g=state.game;
+          g.timerRunning=false;g.timerDeadline=0;
+          g.myPlayerIndex=g.players.findIndex(p=>p.clientId===me.clientId);
+          if(g.climax?.roundsLeft<=0 || g.timeline[g.timeline.length-1]?.card?.type==='ending')g.finished=true;
+        }
+      }
+      state.config.mode='realtime';
+      setRtStatus('');renderSetupView();syncWakeLock();
+      if(state.game) {switchView('play'); if(state.game.finished)openSummaryModal();}
+      await dialHost();
+    }
+    async function dialHost() {
+      if(rt.role!=='host'||rt.intentionalLeave)return;
+      retireTransport();
+      const gen=netGeneration, code=pendingCode||rt.roomCode;
+      setConnectionMessage((wasEstablished?'กำลังเปิดห้องเดิม ':'กำลังสร้างห้อง ')+code+'…');
+      connectWatch=setTimeout(()=>{if(gen===netGeneration)transportFailure();},OPEN_MS+5000);
+      try {
+        const config=await getPeerConfigWithTurn();
+        if(gen!==netGeneration)return;
+        const peer=new Peer(PEER_PREFIX+code,{...config,token:rt.token});
+        rt.peer=peer;
+        attachSignals(peer,gen,id=>{
+          clearTimeout(connectWatch);connectWatch=null;
+          const restored=wasEstablished;
+          rt.ready=wasEstablished=true; rt.reconnectAttempts=0;
+          rt.roomCode=code;pendingCode='';newCodeRequest=false;rt.myPeerId=id;
+          rebindSeat(rt.roster.find(r=>r.isHost),id);
+          checkpointRoom();setConnectionMessage();renderSetupView();
+          if(state.view==='play')renderPlayView();
+          showToast(restored?'เปิดห้อง '+code+' แล้ว • รอเพื่อนกลับมาได้เลย':'สร้างห้อง '+code+' แล้ว ส่งรหัสให้เพื่อนได้เลย');
+          startPulse(gen);
+        });
+        peer.on('connection',c=>{
+          if(gen!==netGeneration||!rt.ready){silentClose(c);return;}
+          const timeout=setTimeout(()=>{if(!c._joined) silentClose(c);},OPEN_MS);
+          c.on('open',()=>{if(gen===netGeneration)sendData(c,{type:'hello',roomUid:rt.roomUid});});
+          c.on('data',msg=>{
+            if(gen!==netGeneration||!msg||typeof msg!=='object'||c._dropped)return;
+            c._seen=Date.now();
+            if(!c._joined){
+              if(msg.type==='join'&&msg.roomUid===rt.roomUid){clearTimeout(timeout); acceptSeat(c,msg);}
+              return;
             }
-            broadcastLobby();
-            updateHeaderConnPill();
-            renderSetupView();
-          }
-        });
-      });
-
-      peer.on('error', (err) => {
-        if (err.type === 'unavailable-id') {
-          createRealtimeHost(); // retry new code
-        } else {
-          setRtStatus(`เชื่อมต่อระบบห้องไม่สำเร็จ (${err.type || 'network'}) — ลองใหม่อีกครั้งหรือใช้โหมดเล่นเครื่องเดียว`, true);
-          cleanupPeer();
-          renderSetupView();
-        }
-      });
-    }
-
-    function scheduleGuestReconnect(code, name, isSpectator = false) {
-      if (rt.intentionalLeave || !code) return;
-      if (rt.reconnectAttempts >= 8) {
-        rt.reconnecting = false;
-        setRtStatus(`เชื่อมต่อกลับห้อง ${code} ไม่สำเร็จ — กดปุ่ม "เข้าห้อง" อีกครั้งเพื่อกลับเข้าตัวเดิม`, true);
-        showToast('เชื่อมต่อกลับไม่สำเร็จ ลองกดเข้าห้องใหม่อีกครั้งนะครับ');
-        cleanupPeer(false);
-        renderSetupView();
-        if (state.view === 'play') renderPlayView();
-        return;
-      }
-      rt.reconnecting = true;
-      rt.reconnectAttempts += 1;
-      const delay = Math.min(4000, 1500 + rt.reconnectAttempts * 600);
-      setRtStatus(`สัญญาณหลุด — กำลังเชื่อมต่อกลับเข้าห้อง ${code} อัตโนมัติ (ครั้งที่ ${rt.reconnectAttempts}/8)...`);
-      if (rt.reconnectTimer) clearTimeout(rt.reconnectTimer);
-      rt.reconnectTimer = setTimeout(() => {
-        if (!rt.intentionalLeave) {
-          joinRealtimeRoom({ isReconnect: true, code, name, isSpectator });
-        }
-      }, delay);
-    }
-
-    async function joinRealtimeRoom(opts = {}) {
-      const isReconnect = !!(opts && opts.isReconnect);
-      const wantSpectator = !!(opts && opts.isSpectator);
-      if (typeof Peer === 'undefined') {
-        setRtStatus('ไม่สามารถโหลดระบบเชื่อมต่อออนไลน์ได้ กรุณาตรวจสอบอินเทอร์เน็ต', true);
-        return;
-      }
-      const rawCode = ((opts && opts.code) || document.getElementById('rt-join-code').value || '')
-        .trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (rawCode.length < 4) {
-        setRtStatus('กรุณากรอกรหัสห้อง 5 ตัวอักษรที่เพื่อนส่งให้', true);
-        return;
-      }
-      const name = ((opts && opts.name) || document.getElementById('rt-nickname').value || (wantSpectator ? 'คนดู' : 'ผู้เล่น')).trim() || (wantSpectator ? 'คนดู' : 'ผู้เล่น');
-      rt.intentionalLeave = false;
-      cleanupPeer(isReconnect);
-      rt.myName = name;
-      rt.roomCode = rawCode;
-      rt.isSpectator = wantSpectator;
-      setRtStatus(isReconnect ? `กำลังเชื่อมต่อกลับเข้าห้อง ${rawCode} ตัวเดิม...` : (wantSpectator ? `กำลังเข้าชมห้อง ${rawCode} ในโหมดคนดู...` : `กำลังเชื่อมต่อเข้าห้อง ${rawCode}...`));
-
-      const peerConfig = await getPeerConfigWithTurn();
-      const peer = new Peer(undefined, peerConfig);
-      rt.peer = peer;
-
-      let opened = false;
-      peer.on('open', (id) => {
-        rt.myPeerId = id;
-        const conn = peer.connect(PEER_PREFIX + rawCode, { reliable: true });
-        rt.hostConn = conn;
-
-        const connTimer = setTimeout(() => {
-          if (!opened) {
-            if (isReconnect && rt.reconnectAttempts < 8) {
-              scheduleGuestReconnect(rawCode, name, rt.isSpectator);
-            } else {
-              setRtStatus(`หาห้อง ${rawCode} ไม่พบ หรือหัวหน้าห้องปิดหน้าจอไปแล้ว`, true);
-              if (isReconnect) clearGuestSession();
-              cleanupPeer(false);
-              renderSetupView();
+            if(rt.conns.get(c.peer)!==c)return;
+            if(msg.type==='resync'){
+              if(state.game)sendData(c,{type:'game_sync',snapshot:buildPublicGameSnapshot(c.peer),backgroundSync:true});
+              else broadcastLobby();
+              return;
             }
-          }
-        }, 14000);
-
-        conn.on('open', () => {
-          opened = true;
-          clearTimeout(connTimer);
-          rt.role = 'guest';
-          rt.roomCode = rawCode;
-          rt.isSpectator = wantSpectator;
-          rt.reconnecting = false;
-          rt.reconnectAttempts = 0;
-          saveGuestSession(rawCode, name, wantSpectator);
-          conn.send({ type: 'join', name, clientId: rt.myClientId, isSpectator: wantSpectator });
-          setRtStatus('');
-          playSound('squee');
-          showToast(isReconnect
-            ? `🔄 กลับเข้าห้อง ${rawCode} ตัวเดิมเรียบร้อย!`
-            : (wantSpectator ? `👀 เข้าชมห้อง ${rawCode} ในโหมดคนดูแล้ว!` : `เข้าห้อง ${rawCode} เรียบร้อย!`));
-          updateHeaderConnPill();
-          renderSetupView();
+            if(msg.type==='ping')return void sendData(c,{type:'pong'});
+            if(msg.type==='pong')return;
+            handleHostIncoming(c,msg);
+          });
+          const closed=()=>{clearTimeout(timeout);if(gen===netGeneration)dropSeat(c);};
+          c.on('close',closed);c.on('error',closed);
         });
-
-        conn.on('data', (msg) => handleGuestIncoming(msg));
-
-        conn.on('close', () => {
-          clearTimeout(connTimer);
-          if (rt.intentionalLeave) return;
-          if (opened) {
-            showToast('สัญญาณหลุด กำลังต่อกลับเข้าห้องให้อัตโนมัติ...');
-            scheduleGuestReconnect(rawCode, name, rt.isSpectator);
-          } else if (isReconnect) {
-            scheduleGuestReconnect(rawCode, name, rt.isSpectator);
-          }
-        });
-
-        conn.on('error', () => {
-          clearTimeout(connTimer);
-          if (rt.intentionalLeave) return;
-          if (opened || isReconnect) {
-            scheduleGuestReconnect(rawCode, name, rt.isSpectator);
-          } else {
-            setRtStatus('เชื่อมต่อห้องเพื่อนไม่สำเร็จ ลองตรวจสอบรหัสห้องอีกครั้ง', true);
-            cleanupPeer(false);
-            renderSetupView();
-          }
-        });
-      });
-
-      peer.on('error', (err) => {
-        if (rt.intentionalLeave) return;
-        if (isReconnect || rt.reconnecting) {
-          scheduleGuestReconnect(rawCode, name, rt.isSpectator);
-        } else {
-          setRtStatus(`ไม่สามารถเชื่อมต่อห้อง ${rawCode} ได้ (${err.type || 'error'})`, true);
-          cleanupPeer(false);
-          renderSetupView();
+      }catch(_){if(gen===netGeneration)transportFailure();}
+    }
+    function changeRoomCode() {
+      if(rt.role!=='host'||!wasEstablished||!confirm('ย้ายเกมเดิมไปใช้รหัสใหม่หรือไม่ คุณต้องส่งรหัสใหม่ให้เพื่อนทุกคนเข้ามาอีกครั้ง'))return;
+      pauseForDrop();
+      pendingCode=generateRoomCode();newCodeRequest=true;
+      rt.conns.forEach(c=>sendData(c,{type:'host_away'}));
+      rt.roster.forEach(r=>r.offline=!r.isHost);rt.spectators=[];
+      checkpointRoom();dialHost();
+    }
+    function dropSeat(c) {
+      if(c._dropped || rt.role!=='host')return;
+      c._dropped=true;
+      if(rt.conns.get(c.peer)!==c){silentClose(c);return;}
+      rt.conns.delete(c.peer);
+      silentClose(c);
+      const row=rt.roster.find(r=>!r.isHost && r.peerId===c.peer);
+      if(row){
+        if(c._explicitLeave && !state.game)rt.roster.splice(rt.roster.indexOf(row),1);
+        else row.offline=true;
+        const g=state.game;
+        if(g && g.players[g.currentTurn]?.peerId===row.peerId)pauseForDrop();
+        showToast(row.name+(row.offline?' หลุดจากห้อง เก็บที่นั่งไว้ให้แล้ว':' ออกจากห้องแล้ว'));
+      }
+      rt.spectators=rt.spectators.filter(r=>r.peerId!==c.peer);
+      broadcastLobby();
+      if(!row && state.game)broadcastGameState();
+      renderSetupView();updateHeaderConnPill();refreshNotice();
+    }
+    function acceptSeat(c,msg) {
+      const cid=String(msg.clientId||'').slice(0,100);
+      const name=(String(msg.name||'').trim()||'ผู้เล่น').slice(0,20);
+      const row=rt.roster.find(r=>r.clientId===cid);
+      const viewer=rt.spectators.find(r=>r.clientId===cid);
+      const deny=message=>{
+        c._dropped=true;
+        sendData(c,{type:'denied',message});
+        setTimeout(()=>silentClose(c),500);
+      };
+      if(!cid || row?.isHost || c.peer===rt.myPeerId)return deny('เครื่องนี้เป็นหัวหน้าห้องอยู่แล้ว ให้กลับไปที่แท็บเดิม');
+      // A name is not a credential. Never reveal a disconnected player's hand by name.
+      const spectating=state.game ? !row : !!msg.isSpectator;
+      if(spectating && !viewer && rt.spectators.length>=30)return deny('คนดูเต็ม 30 คนแล้ว');
+      if(!spectating && !row && rt.roster.length>=12)return deny('ผู้เล่นเต็ม 12 คนแล้ว ลองเลือก “ดูเฉย ๆ”');
+      for(const old of [row,viewer]){
+        if(!old)continue;
+        const prior=rt.conns.get(old.peerId);
+        if(prior && prior!==c){
+          rt.conns.delete(old.peerId);prior._dropped=true;
+          sendData(prior,{type:'replaced'});setTimeout(()=>silentClose(prior),450);
         }
-      });
+      }
+      rt.spectators=rt.spectators.filter(r=>r!==viewer);
+      if(spectating) {
+        if(row)rt.roster.splice(rt.roster.indexOf(row),1);
+        rt.spectators.push({peerId:c.peer,clientId:cid,name});
+      }else if(row){
+        rebindSeat(row,c.peer);
+        if(!state.game)row.name=name;
+      }else {
+        rt.roster.push({peerId:c.peer,clientId:cid,name,isHost:false,offline:false});
+      }
+      c._joined=true;c._seen=Date.now();rt.conns.set(c.peer,c);
+      broadcastLobby();
+      if(state.game)broadcastGameState();
+      showToast((row?row.name:name)+(row?' กลับเข้าห้องแล้ว':spectating?' เข้ามาดูแล้ว':' เข้าห้องแล้ว'));
+      updateHeaderConnPill();refreshNotice();renderSetupView();
+    }
+    // The host can give a reserved seat to a verified spectator after a browser/device change.
+    function transferSeat(index) {
+      const r=rt.roster[index];
+      if(rt.role!=='host'||!r?.offline||r.isHost||!state.game)return;
+      if(!rt.spectators.length)return showToast('ให้เพื่อนเข้าห้องเป็นคนดูก่อน แล้วค่อยคืนที่นั่งให้');
+      const entry=prompt('เลือกหมายเลขคนดูที่จะรับที่นั่งของ '+r.name+'\n'+rt.spectators.map((v,i)=>(i+1)+'. '+v.name).join('\n'));
+      const v=rt.spectators[Number(entry)-1];
+      if(!v || !rt.conns.has(v.peerId) || !confirm('ยืนยันตัวตนกับเพื่อนแล้วใช่ไหม '+v.name+' จะเห็นไพ่ของ '+r.name+' และเล่นแทนจากเครื่องนี้'))return;
+      const p=state.game.players.find(p=>p.clientId===r.clientId);
+      if(!p)return;
+      rebindSeat(r,v.peerId);p.clientId=r.clientId=v.clientId;
+      rt.spectators.splice(rt.spectators.indexOf(v),1);
+      broadcastLobby();broadcastGameState('คืนที่นั่งให้ '+r.name+' แล้ว');renderSetupView();refreshNotice();
+    }
+    function guestFailure() {
+      if(rt.role!=='guest'||rt.intentionalLeave||rt.reconnectTimer)return;
+      pauseForDrop();
+      retireTransport();rt.reconnecting=true;
+      const gen=netGeneration,n=++rt.reconnectAttempts;
+      setConnectionMessage(online()?
+        'กำลังต่อกลับห้อง '+rt.roomCode+' • ครั้งที่ '+n+' หากห้องปิดอยู่ ให้หัวหน้าห้องเปิดห้องเดิมอีกครั้ง':
+        'อินเทอร์เน็ตขาดหาย จะกลับเข้าห้อง '+rt.roomCode+' ทันทีที่ออนไลน์');
+      rt.reconnectTimer=setTimeout(()=>{if(gen===netGeneration&&online())dialGuest();},attemptDelay(n));
+    }
+    function joinRealtimeRoom(opts={}) {
+      if(rt.role||pending)return;
+      if(typeof Peer==='undefined')return setRtStatus('โหลด PeerJS ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วโหลดหน้าอีกครั้ง',true);
+      const code=String(opts.code||elById('rt-join-code').value).trim().toUpperCase();
+      if(!validCode(code))return setRtStatus('กรุณากรอกรหัสห้อง 5 ตัวที่เพื่อนส่งให้',true);
+      const name=String(opts.name||elById('rt-nickname').value).trim().slice(0,20)||(opts.isSpectator?'คนดู':'ผู้เล่น');
+      stopTimer();state.game=null;clearStaleInvite(code);
+      rt.intentionalLeave=false;rt.role='guest';rt.roomCode=code;rt.myName=name;
+      rt.roomUid=opts.roomUid||'';rt.isSpectator=!!opts.isSpectator;rt.reconnectAttempts=0;
+      rt.reconnecting=!!opts.isReconnect;rt.myClientId=MY_CLIENT_ID;
+      state.config.mode='realtime';
+      setRtStatus('');renderSetupView();
+      dialGuest();
+    }
+    async function dialGuest() {
+      if(rt.role!=='guest'||rt.intentionalLeave)return;
+      retireTransport();
+      const gen=netGeneration, code=rt.roomCode;
+      const fresh=()=>gen===netGeneration && !rt.intentionalLeave;
+      setConnectionMessage((rt.reconnecting?'กำลังกลับเข้าห้อง ':'กำลังเข้าห้อง ')+code+'…');
+      connectWatch=setTimeout(()=>{if(fresh())guestFailure();},OPEN_MS+5000);
+      try{
+        const config=await getPeerConfigWithTurn();
+        if(!fresh())return;
+        const peer=new Peer(undefined,config);
+        rt.peer=peer;
+        attachSignals(peer,gen,id=>{
+          rt.myPeerId=id;
+          let c;
+          try{c=peer.connect(PEER_PREFIX+code,{reliable:true});}catch(_){return guestFailure();}
+          if(!c)return guestFailure();
+          rt.hostConn=c;
+          let greeted=false;
+          c.on('data',msg=>{
+            if(!fresh()||rt.hostConn!==c||!msg||typeof msg!=='object')return;
+            lastSync=Date.now();
+            if(msg.type==='hello'&&!greeted){
+              if(rt.roomUid && rt.roomUid!==msg.roomUid)
+                return exitRoom(false,'ห้องนี้เป็นคนละเกมกับห้องเดิม กรุณาตรวจรหัสกับหัวหน้าห้อง');
+              rt.roomUid=msg.roomUid;greeted=true;
+              if(!sendData(c,{type:'join',roomUid:rt.roomUid,name:rt.myName,clientId:rt.myClientId,isSpectator:rt.isSpectator}))guestFailure();
+              return;
+            }
+            if(!greeted)return;
+            if(msg.type==='denied')return exitRoom(false,msg.message);
+            if(msg.type==='replaced')return exitRoom(true,'เปิดที่นั่งนี้ในอีกแท็บแล้ว');
+            if(msg.type==='host_away')return guestFailure();
+            if(msg.type==='ping')return void sendData(c,{type:'pong'});
+            if(msg.type==='pong')return;
+            if(!rt.ready){
+              // "open" alone does not mean the host has restored the seat and hand.
+              if(msg.type==='lobby_sync'&&msg.hasGame){handleGuestIncoming(msg);return;}
+              if(msg.type!=='lobby_sync' && !(msg.type==='game_sync' && msg.snapshot))return;
+              clearTimeout(connectWatch);connectWatch=null;
+              const back=rt.reconnecting;
+              rt.ready=true;rt.reconnecting=false;rt.reconnectAttempts=0;
+              if(msg.type==='lobby_sync'&&state.game){stopTimer();state.game=null;switchView('setup');}
+              setConnectionMessage();startPulse(gen);
+              showToast(back?'เชื่อมต่อห้อง '+code+' อีกครั้งแล้ว':'เข้าห้อง '+code+' แล้ว');
+            }
+            handleGuestIncoming(msg);
+          });
+          const closed=()=>{if(fresh()&&rt.hostConn===c)guestFailure();};
+          c.on('error',closed);c.on('close',closed);
+        });
+      }catch(_){if(fresh())guestFailure();}
+    }
+    function forceRetry() {
+      if(!rt.role || !online())return;
+      if(rt.ready && rt.peer && !rt.peer.destroyed) {
+        clearTimeout(signalWatch);signalWatch=null;
+        return restoreSignal(rt.peer,netGeneration,true);
+      }
+      if(rt.role==='host')dialHost();else dialGuest();
+    }
+    function onResume() {
+      if(!rt.role||rt.intentionalLeave||!online()||document.hidden)return;
+      if(!rt.ready) {
+        if(rt.reconnectTimer || !connectWatch)forceRetry();
+        return;
+      }
+      if(!rt.peer || rt.peer.destroyed)return transportFailure();
+      if(rt.peer.disconnected)restoreSignal(rt.peer,netGeneration,true);
+      if(rt.role==='host'){
+        if(state.game)broadcastTimerSync();
+        for(const c of rt.conns.values()){
+          if(!c.open)dropSeat(c);
+          else {c._seen=Date.now();sendData(c,{type:'ping'});}
+        }
+      }else {
+        if(!sendData(rt.hostConn,{type:'resync'}))return guestFailure();
+        const gen=netGeneration,seen=lastSync;
+        setTimeout(()=>{if(gen===netGeneration&&lastSync===seen&&!document.hidden)guestFailure();},11000);
+      }
+      setConnectionMessage();
     }
 
     function broadcastLobby() {
       if (rt.role !== 'host') return;
-      const payload = { type: 'lobby_sync', roster: rt.roster, spectators: rt.spectators, roomCode: rt.roomCode };
-      rt.conns.forEach((c) => { try { c.send(payload); } catch (e) {} });
+      checkpointRoom();
+      const sentRoster=rt.roster;
+      const payload = {
+        type: 'lobby_sync',
+        hasGame: !!state.game,
+        roster: sentRoster.map(({clientId,...publicRow})=>publicRow),
+        spectators: rt.spectators.map(({clientId,...publicRow})=>publicRow),
+        roomCode: rt.roomCode,
+      };
+      broadcastToRoom(payload);
     }
 
     function buildPublicGameSnapshot(targetPeerId) {
@@ -3063,6 +3529,7 @@
       if (!g) return null;
       const myPlayerIndex = g.players.findIndex((p) => p.peerId === targetPeerId);
       return {
+        roundId: g.roundId,
         players: g.players.map((p) => ({
           id: p.id,
           peerId: p.peerId,
@@ -3085,24 +3552,29 @@
         climax: g.climax,
         finished: g.finished,
         timerSeconds: state.config.timerSeconds,
+        timerLeft: Math.ceil(timerRemainingMs(g)/1000),
+        timerRunning: !!g.timerRunning,
+        remainingMs: timerRemainingMs(g),
         useStoryNote: !!state.config.useStoryNote,
-        mvpVotes: g.mvpVotes,
+        mvpVoteCounts: (() => {
+          const arr = new Array(g.players.length).fill(0);
+          Object.values(g.mvpVotes || {}).forEach((idx) => { if (arr[idx] !== undefined) arr[idx] += 1; });
+          return arr;
+        })(),
+        mvpTotalVoters: Object.keys(g.mvpVotes || {}).length,
+        myMvpChoice: g.mvpVotes && Object.prototype.hasOwnProperty.call(g.mvpVotes, targetPeerId) ? g.mvpVotes[targetPeerId] : null,
         spectators: rt.spectators.map((s) => s.name),
         isSpectator: myPlayerIndex < 0
       };
     }
 
     function broadcastGameState(toastMsg = '', sfxType = '') {
-      if (rt.role !== 'host' || !state.game) return;
+      if (rt.role !== 'host' || !state.game || state.config.mode!=='realtime') return;
+      checkpointRoom();
       rt.conns.forEach((conn, peerId) => {
-        try {
-          conn.send({
-            type: 'game_sync',
-            snapshot: buildPublicGameSnapshot(peerId),
-            toastMsg,
-            sfxType
-          });
-        } catch (e) {}
+        if(!sendData(conn,{type:'game_sync',snapshot:buildPublicGameSnapshot(peerId),toastMsg,sfxType})){
+          queueMicrotask(()=>dropSeat(conn));
+        }
       });
     }
 
@@ -3110,11 +3582,12 @@
       if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'leave') {
         conn._explicitLeave = true;
-        try { conn.close(); } catch (e) {}
+        dropSeat(conn);
         return;
       }
 
       if (msg.type === 'switch_role' && !state.game) {
+        if(msg.wantSpectator && rt.spectators.length>=30)return void sendData(conn,{type:'error',message:'พื้นที่คนดูเต็มแล้ว'});
         const wantSpec = !!msg.wantSpectator;
         if (wantSpec) {
           const idx = rt.roster.findIndex((r) => r.peerId === conn.peer && !r.isHost);
@@ -3144,123 +3617,9 @@
         return;
       }
 
-      if (msg.type === 'join') {
-        const cleanName = String(msg.name || 'ผู้เล่น').trim().slice(0, 20) || 'ผู้เล่น';
-        const cid = String(msg.clientId || '').trim();
-
-        // 1) Try to reclaim an existing seat in an active game (by clientId first, then by offline name)
-        let reclaimedPlayer = null;
-        if (state.game && Array.isArray(state.game.players)) {
-          reclaimedPlayer = state.game.players.find((p) => cid && p.clientId === cid);
-          if (!reclaimedPlayer) {
-            reclaimedPlayer = state.game.players.find((p) => p.name === cleanName && p.peerId !== rt.myPeerId && !rt.conns.has(p.peerId));
-          }
-        }
-
-        // 2) Try to reclaim an existing slot in the lobby roster
-        let existingRoster = rt.roster.find((r) => (cid && r.clientId === cid) || r.peerId === conn.peer);
-        if (!existingRoster && reclaimedPlayer) {
-          existingRoster = rt.roster.find((r) => r.peerId === reclaimedPlayer.peerId || (cid && r.clientId === cid) || r.name === reclaimedPlayer.name);
-        }
-        if (!existingRoster) {
-          existingRoster = rt.roster.find((r) => !r.isHost && r.offline && r.name === cleanName);
-        }
-
-        // Spectator mode: explicit request OR latecomer joining an active game without an existing seat
-        const joinAsSpectator = !!msg.isSpectator || (!!state.game && !reclaimedPlayer);
-        if (joinAsSpectator) {
-          if (rt.spectators.length >= 30 && !rt.spectators.some((s) => s.clientId === cid)) {
-            conn.send({ type: 'error', message: 'พื้นที่คนดูเต็มแล้ว (สูงสุด 30 คน)' });
-            conn.close();
-            return;
-          }
-          // Remove from roster if previously waiting as offline player and chose spectator
-          if (!state.game) {
-            rt.roster = rt.roster.filter((r) => !(cid && r.clientId === cid) && r.peerId !== conn.peer);
-          }
-          const existingSpec = rt.spectators.find((s) => (cid && s.clientId === cid) || s.peerId === conn.peer);
-          if (existingSpec) {
-            existingSpec.peerId = conn.peer;
-            existingSpec.name = cleanName;
-          } else {
-            rt.spectators.push({ peerId: conn.peer, clientId: cid || conn.peer, name: cleanName });
-          }
-          rt.conns.set(conn.peer, conn);
-          showToast(`👀 ${cleanName} เข้ามานั่งดูแล้ว!`);
-          playSound('card');
-          broadcastLobby();
-          updateHeaderConnPill();
-          renderSetupView();
-          if (state.game) {
-            conn.send({
-              type: 'game_sync',
-              snapshot: buildPublicGameSnapshot(conn.peer),
-              toastMsg: msg.isSpectator ? '👀 กำลังรับชมวงเล่าเรื่องแบบสดๆ' : 'เกมเริ่มไปแล้ว — เข้ารับชมในโหมดคนดูอัตโนมัติ'
-            });
-            broadcastGameState();
-          }
-          return;
-        }
-
-        if (!existingRoster && !reclaimedPlayer && rt.roster.length >= 12) {
-          conn.send({ type: 'error', message: 'ห้องผู้เล่นเต็มแล้ว (สูงสุด 12 คน) — กดปุ่ม "👀 ดูเฉยๆ" เพื่อเข้าชมได้ครับ' });
-          conn.close();
-          return;
-        }
-
-        // Remove from spectators if previously spectating
-        rt.spectators = rt.spectators.filter((s) => !(cid && s.clientId === cid) && s.peerId !== conn.peer);
-
-        let isReclaim = false;
-        if (existingRoster) {
-          isReclaim = true;
-          const oldPeerId = existingRoster.peerId;
-          if (oldPeerId && oldPeerId !== conn.peer) {
-            const oldConn = rt.conns.get(oldPeerId);
-            if (oldConn && oldConn !== conn) {
-              oldConn._explicitLeave = false;
-              rt.conns.delete(oldPeerId);
-              try { oldConn.close(); } catch (e) {}
-            }
-          }
-          existingRoster.peerId = conn.peer;
-          if (cid) existingRoster.clientId = cid;
-          existingRoster.name = cleanName;
-          existingRoster.offline = false;
-        } else {
-          rt.roster.push({ peerId: conn.peer, clientId: cid || conn.peer, name: cleanName, isHost: false, offline: false });
-        }
-
-        if (reclaimedPlayer) {
-          isReclaim = true;
-          const oldPeerId = reclaimedPlayer.peerId;
-          reclaimedPlayer.peerId = conn.peer;
-          if (cid) reclaimedPlayer.clientId = cid;
-          if (state.game.mvpVotes && oldPeerId && oldPeerId !== conn.peer && Object.prototype.hasOwnProperty.call(state.game.mvpVotes, oldPeerId)) {
-            state.game.mvpVotes[conn.peer] = state.game.mvpVotes[oldPeerId];
-            delete state.game.mvpVotes[oldPeerId];
-          }
-        }
-
-        rt.conns.set(conn.peer, conn);
-        showToast(isReclaim ? `🔄 ${cleanName} กลับเข้าตัวเดิมแล้ว!` : `✨ ${cleanName} เข้าห้องมาแล้ว!`);
-        playSound('card');
-        broadcastLobby();
-        updateHeaderConnPill();
-        renderSetupView();
-
-        if (state.game) {
-          conn.send({
-            type: 'game_sync',
-            snapshot: buildPublicGameSnapshot(conn.peer),
-            toastMsg: isReclaim ? 'กลับเข้าตัวเดิมและการ์ดเดิมเรียบร้อย!' : 'เข้าร่วมโต๊ะเกมที่กำลังเล่นอยู่'
-          });
-          if (isReclaim) broadcastGameState();
-        }
-        return;
-      }
-
       if (!state.game) return;
+      if(msg.type!=='sfx' && (msg.roundId!==state.game.roundId ||
+          (['play_card','mulligan','timer_toggle'].includes(msg.type) && msg.turn!==state.game.timeline.length)))return;
       const pIdx = state.game.players.findIndex((p) => p.peerId === conn.peer);
       if (msg.type === 'sfx') {
         playSound(msg.sfx);
@@ -3273,7 +3632,14 @@
         rt.conns.forEach((c) => { try { c.send({ type: 'sfx_broadcast', sfx: msg.sfx, notice }); } catch (e) {} });
         return;
       }
-      if (pIdx < 0) return; // Spectators cannot mutate game state
+      if (pIdx < 0 || (state.game.finished && msg.type!=='vote_mvp')) return; // Spectators cannot mutate game state
+      if(msg.type==='play_card' && (!Number.isInteger(msg.cardIndex)||msg.cardId!==state.game.players[pIdx].hand[msg.cardIndex]?.id))return;
+      if(msg.type==='reveal_secret'&&!['A','B'].includes(msg.side))return;
+      if(msg.type==='vote_mvp'&&(!state.game.finished||!Number.isInteger(msg.targetIdx)||!state.game.players[msg.targetIdx]))return;
+      if (msg.type === 'timer_toggle') {
+        executeToggleTimer();
+        return;
+      }
       if (msg.type === 'play_card' && pIdx === state.game.currentTurn) {
         executePlayCard(pIdx, msg.cardIndex, msg.note || '');
       } else if (msg.type === 'mulligan' && pIdx === state.game.currentTurn) {
@@ -3294,6 +3660,7 @@
     function handleGuestIncoming(msg) {
       if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'lobby_sync') {
+        if(!msg.hasGame && state.game && !rt.ready){stopTimer();state.game=null;}
         rt.roster = msg.roster || [];
         rt.spectators = msg.spectators || [];
         rt.isSpectator = rt.spectators.some((s) => s.peerId === rt.myPeerId || s.clientId === rt.myClientId);
@@ -3302,13 +3669,18 @@
         renderSetupView();
       } else if (msg.type === 'game_sync' && msg.snapshot) {
         const snap = msg.snapshot;
-        const wasFinished = state.game ? state.game.finished : false;
+        const prev=state.game;
+        const wasFinished = prev?.roundId===snap.roundId && !!prev?.finished;
+        const keepDraft=prev && prev.roundId===snap.roundId && prev.timeline.length===snap.timeline.length &&
+          prev.myPlayerIndex===snap.myPlayerIndex && snap.myPlayerIndex>=0 && prev.selectedCardIndex!=null &&
+          snap.myHand[prev.selectedCardIndex] && prev.players[prev.myPlayerIndex].hand[prev.selectedCardIndex]?.id===snap.myHand[prev.selectedCardIndex].id;
+        if(!snap.finished) elById('modal-summary').classList.add('hidden');
         rt.isSpectator = !!snap.isSpectator || snap.myPlayerIndex < 0;
         if (rt.roomCode) saveGuestSession(rt.roomCode, rt.myName, rt.isSpectator);
         state.config.timerSeconds = snap.timerSeconds;
         if (typeof snap.useStoryNote === 'boolean') state.config.useStoryNote = snap.useStoryNote;
         state.game = {
-          isGuestView: true,
+          isGuestView: true,roundId:snap.roundId,
           myPlayerIndex: snap.myPlayerIndex,
           spectators: snap.spectators || [],
           players: snap.players.map((p, idx) => ({
@@ -3325,18 +3697,26 @@
           deck: { length: snap.deckCount },
           timeline: snap.timeline,
           currentTurn: snap.currentTurn,
-          selectedCardIndex: null,
+          selectedCardIndex: keepDraft?prev.selectedCardIndex:null,
+          draftNote: keepDraft?prev.draftNote:'',
           curtainOpen: true,
           climax: snap.climax,
           finished: snap.finished,
-          timerLeft: snap.timerSeconds,
-          timerRunning: false,
-          mvpVotes: snap.mvpVotes || {}
+          timerLeft: typeof snap.timerLeft === 'number' ? snap.timerLeft : snap.timerSeconds,
+          timerRunning: !!snap.timerRunning,
+          timerDeadline: snap.timerRunning ? Date.now()+snap.remainingMs : 0,
+          mvpVotes: {},
+          mvpVoteCounts: snap.mvpVoteCounts || new Array(snap.players.length).fill(0),
+          mvpTotalVoters: snap.mvpTotalVoters || 0,
+          myMvpChoice: snap.myMvpChoice !== undefined ? snap.myMvpChoice : null
         };
         if (msg.sfxType) playSound(msg.sfxType);
         if (msg.toastMsg) showToast(msg.toastMsg);
-        if (state.view !== 'play') switchView('play');
-        else renderPlayView();
+        syncLocalTimerLoop();
+        if (state.view === 'play')renderPlayView();
+        else if(!msg.backgroundSync)switchView('play');
+        else if(state.view==='setup')renderSetupView();
+        refreshNotice();
 
         if (snap.finished && !wasFinished) {
           if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
@@ -3344,19 +3724,32 @@
         } else if (snap.finished && !document.getElementById('modal-summary').classList.contains('hidden')) {
           openSummaryModal();
         }
+      } else if (msg.type === 'timer_sync' && state.game) {
+        if(state.game.roundId!==msg.roundId || state.game.timeline.length!==msg.turn)return;
+        state.game.timerRunning = !!msg.timerRunning;
+        state.game.timerLeft = typeof msg.timerLeft === 'number' ? msg.timerLeft : state.game.timerLeft;
+        state.game.timerDeadline = msg.timerRunning ? Date.now()+msg.remainingMs : 0;
+        if(msg.expired)warnTimerExpired();
+        syncLocalTimerLoop();
+        updateTimerDisplay();
       } else if (msg.type === 'sfx_broadcast') {
         playSound(msg.sfx);
         if (msg.notice) showToast(msg.notice);
       } else if (msg.type === 'error') {
-        setRtStatus(msg.message, true);
+        showToast(msg.message);
       }
     }
 
     function sendToHostOrExec(msg, localFn) {
       if (state.config.mode === 'realtime' && rt.role === 'guest') {
-        if (rt.hostConn && rt.hostConn.open) rt.hostConn.send(msg);
-        else showToast('ยังไม่ได้เชื่อมต่อกับหัวหน้าห้อง');
+        if(!rt.ready||!online()||!state.game)return showToast('รอเชื่อมต่อกับหัวหน้าห้องก่อนนะ');
+        const g=state.game;
+        if(!sendData(rt.hostConn,{...msg,roundId:g.roundId,turn:g.timeline.length,
+            cardId:msg.type==='play_card'?g.players[g.myPlayerIndex]?.hand[msg.cardIndex]?.id:null})){
+          guestFailure();showToast('ส่งไม่สำเร็จ ตรวจดูโต๊ะอีกครั้งเมื่อเชื่อมต่อได้');
+        }
       } else {
+        if(state.config.mode==='realtime' && (rt.role!=='host'||!rt.ready||!online()))return showToast('รอเชื่อมต่อห้องอีกครั้งก่อนนะ');
         localFn();
       }
     }
@@ -3408,7 +3801,8 @@
       if (view === 'play') renderPlayView();
       if (view === 'library') renderLibraryView();
       if (view === 'setup') renderSetupView();
-      lucide.createIcons();
+      refreshNotice();
+      window.lucide?.createIcons();
     }
 
     function updateHeroStats() {
@@ -3449,6 +3843,9 @@
 
       // Realtime Lobby vs Entry
       const inRoom = isRT && rt.role !== null;
+      if(!inRoom)showRestorePanel();
+      elById('resume-table').hidden=!(inRoom && state.game);
+      refreshNotice();
       document.getElementById('rt-entry').classList.toggle('hidden', inRoom);
       document.getElementById('rt-lobby').classList.toggle('hidden', !inRoom);
 
@@ -3467,6 +3864,10 @@
           : (rt.isSpectator
             ? 'คุณอยู่ในพื้นที่คนดู — เมื่อหัวหน้าห้องเริ่มเกม คุณจะเห็นโต๊ะเล่นและเรื่องราวสดๆ ทันที'
             : 'เชื่อมต่อสำเร็จแล้ว! รอหัวหน้าห้องเลือกแพ็กและกดเริ่มเกมได้เลย');
+        if(state.game)elById('rt-lobby-hint').textContent=rt.role==='host'?
+          'เกมกำลังดำเนินอยู่ ถ้าเพื่อนเปลี่ยนเครื่อง ให้เข้ามาเป็นคนดูแล้วกดคืนที่นั่งที่ชื่อเดิม':
+          'โต๊ะเดิมยังอยู่ กดกลับไปที่โต๊ะเพื่อเล่นต่อ';
+        if(!rt.ready || !online())elById('rt-lobby-hint').textContent='กำลังเชื่อมต่อ กรุณารอสักครู่';
         const switchRoleBtn = document.getElementById('btn-rt-switch-role');
         if (switchRoleBtn) {
           if (rt.role === 'guest' && !state.game) {
@@ -3486,13 +3887,14 @@
               <div class="text-xs font-extrabold text-indigo-950 truncate">${escapeHtml(r.name)}</div>
               <div class="text-[10px] ${r.offline ? 'text-amber-700 font-semibold' : 'text-slate-500'}">${r.isHost ? '👑 หัวหน้าห้อง' : (r.offline ? '⏳ สัญญาณหลุด (รอกลับ)' : 'พร้อมเล่น')}</div>
             </div>
-            ${rt.role === 'host' && !r.isHost && r.offline ? `<button type="button" data-kick-idx="${idx}" title="ลบคนนี้ออกจากห้อง" class="kick-offline-btn text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 hover:bg-rose-200">×</button>` : ''}
+            ${rt.role === 'host' && !r.isHost && r.offline ? `<button type="button" data-kick-idx="${idx}" title="${state.game?'คืนที่นั่งให้เพื่อนที่เปลี่ยนเครื่อง':'ลบคนนี้ออกจากห้อง'}"  class="kick-offline-btn text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 hover:bg-rose-200">${state.game?'คืนที่นั่ง':'×'}</button>` : ''}
           </div>
         `).join('');
         listEl.querySelectorAll('.kick-offline-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const idx = Number(btn.dataset.kickIdx);
             const target = rt.roster[idx];
+            if(state.game)return transferSeat(idx);
             if (target && !target.isHost) {
               rt.roster.splice(idx, 1);
               broadcastLobby();
@@ -3532,13 +3934,13 @@
         startBtn.classList.remove('hidden');
         guestNote.classList.add('hidden');
         const label = document.getElementById('btn-start-label');
-        if (isRT && rt.role === null) {
-          label.textContent = 'สร้างห้องออนไลน์ก่อน หรือสลับเป็นโหมดเครื่องเดียว';
+        if (isRT && (rt.role === null || !rt.ready)) {
+          label.textContent = rt.role ? 'รอเชื่อมต่อห้อง' : 'สร้างห้องออนไลน์ก่อน หรือสลับเป็นโหมดเครื่องเดียว';
           startBtn.disabled = true;
           startBtn.classList.add('opacity-50', 'cursor-not-allowed');
           
         } else {
-          label.textContent = isRT ? `เริ่มเกมออนไลน์ (${rt.roster.length} คน)!` : 'เริ่มสุ่มคู่ชิป & เปิดเกม!';
+          label.textContent = isRT && state.game && !state.game.finished ? 'กลับไปเล่นต่อที่โต๊ะเดิม' : isRT ? `เริ่มเกมออนไลน์ (${rt.roster.length} คน)!` : 'เริ่มสุ่มคู่ชิป & เปิดเกม!';
           startBtn.disabled = false;
           startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
           
@@ -3556,6 +3958,7 @@
         noteToggleEl.disabled = isGuest;
       }
       document.getElementById('select-timer').value = String(cfg.timerSeconds);
+      elById('select-timer').disabled=isGuest || !!(inRoom && state.game && !state.game.finished);
       document.getElementById('player-count-display').textContent = cfg.playerCount;
 
       const grid = document.getElementById('player-names-grid');
@@ -3625,7 +4028,7 @@
           : 'chaos-btn py-2 px-2.5 rounded-xl border text-xs font-medium transition border-[#EFE2EA] bg-white text-[#5C4352] hover:border-[#C7BFAF]';
       });
 
-      lucide.createIcons();
+      window.lucide?.createIcons();
     }
 
     // =========================================================================
@@ -3639,6 +4042,12 @@
         return;
       }
 
+      if(isRT && (!rt.ready || !online() || rt.role!=='host'))return showToast('กำลังเชื่อมต่อห้อง');
+      if(isRT && state.game && !state.game.finished && !confirm('เริ่มเกมใหม่หรือไม่ ไพ่และเรื่องที่กำลังเล่นจะถูกแทนที่'))return;
+      if(isRT && rt.roster.some(r=>r.offline)){
+        if(!confirm('มีเพื่อนที่ยังไม่กลับมา เริ่มรอบใหม่เฉพาะคนที่ออนไลน์หรือไม่'))return;
+        rt.roster=rt.roster.filter(r=>!r.offline);
+      }
       let players = [];
       if (isRT && rt.role === 'host') {
         players = rt.roster.map((r, idx) => ({
@@ -3715,7 +4124,7 @@
       const deck = [...firstHalf, ...secondHalf];
 
       state.game = {
-        isGuestView: false,
+        isGuestView: false,roundId:uid(),
         myPlayerIndex: isRT ? 0 : null,
         players,
         charA: { ...shuffledChars[0], trait: cfg.usePersonality ? personalities[0] : '' },
@@ -3739,7 +4148,7 @@
       stopTimer();
       playSound('squee');
       if (isRT && rt.role === 'host') {
-        broadcastGameState('💖 หัวหน้าห้องสุ่มคู่ชิปใหม่แล้ว เริ่มแต่งเรื่องกันเลย!', 'squee');
+        broadcastLobby();broadcastGameState('💖 หัวหน้าห้องสุ่มคู่ชิปใหม่แล้ว เริ่มแต่งเรื่องกันเลย!', 'squee');
       }
       switchView('play');
       showToast('สุ่มคู่ชิปใหม่สดเรียบร้อย! เริ่มแต่งเรื่องกันเลย 💖');
@@ -3783,9 +4192,9 @@
           <div class="flex items-start gap-3">
             ${getCharAvatar(charObj)
               ? `<button type="button" data-zoom-side="${side}" title="แตะเพื่อขยายดูรูปตัวละคร" class="zoom-portrait-btn w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-white shadow-md border-2 border-white ring-1 ${side === 'A' ? 'ring-[#CBD5E1]' : 'ring-[#F2C2CE]'} shrink-0 hover:scale-105 transition cursor-pointer">
-                   <img src="${getCharAvatar(charObj)}" alt="${escapeHtml(charObj.name)}" class="w-full h-full object-cover" />
+                   <img src="${escapeHtml(getCharAvatar(charObj))}" alt="${escapeHtml(charObj.name)}" class="w-full h-full object-cover" />
                  </button>`
-              : `<div class="w-16 h-16 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center text-3xl shrink-0">${charObj.emoji || '✨'}</div>`
+              : `<div class="w-16 h-16 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center text-3xl shrink-0">${escapeHtml(charObj.emoji || '✨')}</div>`
             }
             <div class="min-w-0">
               <h4 class="font-extrabold text-base text-indigo-950 leading-snug">${escapeHtml(charObj.name)}</h4>
@@ -3833,6 +4242,7 @@
       document.getElementById('badge-room-mode').textContent = isRT
         ? `🟢 ห้องออนไลน์: ${rt.roomCode} (${rt.role === 'host' ? 'หัวหน้าห้อง' : 'ผู้เล่น'})`
         : `โหมดเล่นเครื่องเดียว (${g.players.length} คน)`;
+      if(isRT)refreshNotice();
       document.getElementById('deck-remaining').textContent = g.deck.length;
       document.getElementById('played-count').textContent = g.timeline.length;
 
@@ -3980,7 +4390,8 @@
       const newRoundBtn = document.getElementById('btn-new-round');
 
       if (finishNowBtn) finishNowBtn.classList.toggle('hidden', isSpectator);
-      if (newRoundBtn) newRoundBtn.classList.toggle('hidden', isSpectator);
+      if (newRoundBtn) newRoundBtn.classList.toggle('hidden', isSpectator || (isRT && rt.role==='guest'));
+      elById('btn-timer-toggle').classList.toggle('hidden',isSpectator);
 
       if (isSpectator) {
         curtainEl.classList.add('hidden');
@@ -4015,12 +4426,24 @@
         mulliganBtn.disabled = viewedPlayer.mulliganUsed || g.deck.length < 5 || !isMyTurn || Boolean(g.climax);
         mulliganBtn.classList.toggle('opacity-40', mulliganBtn.disabled);
 
-        // Hand Cards with inline confirmation right below the selected card (no text input!)
+        // Final Ending Turn: if this is the Ending holder's final turn, force playing the Ending card
+        const mustPlayEnding = Boolean(
+          isMyTurn && !g.finished && g.climax &&
+          g.climax.holderIndex === viewedPlayerIndex &&
+          g.climax.roundsLeft <= 1 &&
+          viewedPlayer.hand.some((c) => c.type === 'ending')
+        );
+
+        // Hand Cards with inline confirmation right below the selected card
         const handEl = document.getElementById('hand-cards');
         handEl.innerHTML = viewedPlayer.hand.map((card, idx) => {
-          const isSelected = isMyTurn && g.selectedCardIndex === idx;
+          const isLockedByEnding = mustPlayEnding && card.type !== 'ending';
+          const canPick = isMyTurn && !g.finished && !isLockedByEnding;
+          const isSelected = canPick && g.selectedCardIndex === idx;
           const typeClass = card.type === 'ending' ? 'ending-card' : card.type === 'spicy' ? 'spicy-card' : card.type === 'special' ? 'special-card' : 'word-card';
-          const ringClass = isSelected ? 'ring-[3px] ring-[#A82C6D] -translate-y-1 shadow-lg' : '';
+          const ringClass = isSelected
+            ? 'ring-[3px] ring-[#A82C6D] -translate-y-1 shadow-lg'
+            : (mustPlayEnding && card.type === 'ending' ? 'ring-[3px] ring-amber-400 shadow-md' : '');
           const typeBadge = card.type === 'ending'
             ? '<span class="px-2 py-0.5 rounded-full bg-pink-500/40 text-pink-100 text-[10px] font-extrabold">🎬 การ์ดตอนจบ</span>'
             : card.type === 'spicy'
@@ -4031,16 +4454,18 @@
 
           return `
             <div class="flex flex-col gap-2">
-              <button type="button" data-card-idx="${idx}" ${!isMyTurn ? 'disabled' : ''}
-                class="hand-card-btn card-lift w-full flex-1 text-left rounded-2xl p-4 min-h-[140px] flex flex-col justify-between ${typeClass} ${ringClass} ${!isMyTurn ? 'opacity-80 cursor-default' : 'cursor-pointer'}">
+              <button type="button" data-card-idx="${idx}" ${!canPick ? 'disabled' : ''}
+                class="hand-card-btn card-lift w-full flex-1 text-left rounded-2xl p-4 min-h-[140px] flex flex-col justify-between ${typeClass} ${ringClass} ${isLockedByEnding ? 'opacity-40 cursor-not-allowed grayscale-[30%]' : (!canPick ? 'opacity-80 cursor-default' : 'cursor-pointer')}">
                 <div class="flex items-center justify-between gap-1 mb-2">
                   ${typeBadge}
-                  ${isSelected ? '<span class="text-xs font-extrabold text-[#A82C6D] bg-white px-2 py-0.5 rounded-md shadow-sm">✓ เลือกใบนี้</span>' : ''}
+                  ${isSelected
+                    ? '<span class="text-xs font-extrabold text-[#A82C6D] bg-white px-2 py-0.5 rounded-md shadow-sm">✓ เลือกใบนี้</span>'
+                    : (mustPlayEnding && card.type === 'ending' ? '<span class="text-[10px] font-extrabold text-amber-950 bg-amber-300 px-2 py-0.5 rounded-md">ลงปิดฉากเลย!</span>' : '')}
                 </div>
                 <div class="font-extrabold text-base leading-snug my-1">${escapeHtml(card.text)}</div>
                 ${card.effect
                   ? `<p class="text-[11px] opacity-85 leading-relaxed mt-1">${escapeHtml(card.effect)}</p>`
-                  : `<p class="text-[11px] text-slate-400 mt-1">${isMyTurn ? (isSelected ? 'กดปุ่มยืนยันด้านล่างเพื่อลงการ์ด' : 'แตะเพื่อเลือกใช้เล่าเรื่อง') : 'รอถึงตาของคุณ'}</p>`
+                  : `<p class="text-[11px] text-slate-400 mt-1">${isLockedByEnding ? 'ตาปิดฉาก: ต้องลงการ์ดตอนจบ' : (canPick ? (isSelected ? 'กดปุ่มยืนยันด้านล่างเพื่อลงการ์ด' : 'แตะเพื่อเลือกใช้เล่าเรื่อง') : 'รอถึงตาของคุณ')}</p>`
                 }
               </button>
               ${isSelected ? `
@@ -4067,9 +4492,9 @@
 
         handEl.querySelectorAll('.hand-card-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            if (!isMyTurn) return;
+            if (!isMyTurn || btn.disabled) return;
             const idx = Number(btn.dataset.cardIdx);
-            g.selectedCardIndex = g.selectedCardIndex === idx ? null : idx;
+            g.selectedCardIndex = g.selectedCardIndex === idx ? null : idx;g.draftNote='';
             playSound('card');
             renderPlayView();
           });
@@ -4085,6 +4510,8 @@
           });
         });
         handEl.querySelectorAll('.inline-note-input').forEach((inp) => {
+          inp.value=g.draftNote||'';
+          inp.addEventListener('input',()=>{g.draftNote=inp.value;});
           inp.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
@@ -4097,13 +4524,13 @@
 
         handEl.querySelectorAll('.inline-cancel-play-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            g.selectedCardIndex = null;
+            g.selectedCardIndex = null;g.draftNote='';
             renderPlayView();
           });
         });
       }
 
-      lucide.createIcons();
+      window.lucide?.createIcons();
     }
 
     // =========================================================================
@@ -4175,13 +4602,25 @@
 
     function executePlayCard(playerIdx, cardIndex, note) {
       const g = state.game;
-      if (!g || playerIdx !== g.currentTurn) return;
+      if (!g || g.finished || playerIdx !== g.currentTurn || g.climax?.roundsLeft<=0) return;
       const player = g.players[playerIdx];
       if (!player.hand[cardIndex]) return;
 
+      // Enforce: on the Ending holder's final turn, they MUST play the Ending card
+      const mustPlayEndingNow = Boolean(
+        g.climax &&
+        g.climax.holderIndex === playerIdx &&
+        g.climax.roundsLeft <= 1 &&
+        player.hand.some((c) => c.type === 'ending')
+      );
+      if (mustPlayEndingNow && player.hand[cardIndex].type !== 'ending') {
+        showToast('🎬 ตาปิดฉากนี้ต้องลงการ์ดตอนจบ (Ending) เท่านั้นครับ');
+        return;
+      }
+
       const card = player.hand.splice(cardIndex, 1)[0];
       g.timeline.push({ playerIndex: playerIdx, playerName: player.name, card, note: String(note || '').trim() });
-      g.selectedCardIndex = null;
+      g.selectedCardIndex = null;g.draftNote='';
 
       let sfx = card.type === 'spicy' ? 'heartbeat' : card.type === 'special' ? 'plot' : card.type === 'ending' ? 'drama' : 'card';
       let notice = `${player.name} ลงการ์ด "${card.text}"`;
@@ -4199,7 +4638,17 @@
       } else if (g.climax) {
         g.climax.roundsLeft -= 1;
         if (card.type === 'ending' || g.climax.roundsLeft <= 0) {
-          executeFinishGame();
+          // Show the Ending card on the timeline FIRST before popping the summary modal!
+          stopTimer();
+          playSound(sfx);
+          showToast(`🎬 ${player.name} ลงการ์ดปิดฉาก "${card.text}"!`);
+          broadcastGameState(`🎬 ${player.name} ลงการ์ดปิดฉาก "${card.text}"!`, sfx);
+          renderPlayView();
+          setTimeout(() => {
+            if (state.game === g && !g.finished) {
+              executeFinishGame();
+            }
+          }, 1100);
           return;
         }
       }
@@ -4222,14 +4671,14 @@
 
     function executeMulligan(playerIdx) {
       const g = state.game;
-      if (!g || g.deck.length < 5) return;
+      if (!g || g.finished || g.climax || g.deck.length < 5) return;
       const p = g.players[playerIdx];
       if (!p || p.mulliganUsed) return;
       p.mulliganUsed = true;
       const oldHand = p.hand.splice(0, p.hand.length);
       g.deck.push(...oldHand);
       for (let i = 0; i < 5 && g.deck.length > 0; i++) p.hand.push(g.deck.shift());
-      g.selectedCardIndex = null;
+      g.selectedCardIndex = null;g.draftNote='';
       const msg = `${p.name} เปลี่ยนการ์ดในมือใหม่ครบ 5 ใบแล้ว!`;
       playSound('dice');
       showToast(msg);
@@ -4272,31 +4721,83 @@
     }
 
     function stopTimer() {
-      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-      if (state.game) state.game.timerRunning = false;
+      clearInterval(timerInterval);
+      timerInterval=null;
+      if (state.game) {
+        state.game.timerRunning=false;
+        state.game.timerDeadline=0;
+      }
     }
 
-    function toggleTimer() {
-      const g = state.game;
-      if (!g) return;
-      if (g.timerRunning) {
-        stopTimer();
-        updateTimerDisplay();
-      } else {
-        if (g.timerLeft <= 0) g.timerLeft = state.config.timerSeconds;
-        g.timerRunning = true;
-        updateTimerDisplay();
-        timerInterval = setInterval(() => {
-          if (!state.game) { stopTimer(); return; }
-          state.game.timerLeft -= 1;
+    function timerRemainingMs(g) {
+      return g.timerRunning && g.timerDeadline
+        ? Math.max(0, g.timerDeadline - Date.now()) : Math.max(0, g.timerLeft * 1000);
+    }
+
+    function broadcastTimerSync(expired=false) {
+      const g=state.game;
+      if(rt.role!=='host'||!g)return;
+      const remainingMs=timerRemainingMs(g);
+      g.timerLeft=Math.ceil(remainingMs/1000);
+      checkpointRoom();
+      broadcastToRoom({type:'timer_sync',roundId:g.roundId,turn:g.timeline.length,
+        timerLeft:g.timerLeft,timerRunning:g.timerRunning,remainingMs,expired});
+    }
+
+    function warnTimerExpired(){
+      playSound('drama');
+      showToast('⏰ หมดเวลาเล่าเรื่องแล้ว! รีบลงการ์ดเลย!');
+    }
+
+    function syncLocalTimerLoop() {
+      clearInterval(timerInterval);
+      timerInterval=null;
+      const g=state.game;
+      if(!g || !g.timerRunning || g.finished)return;
+      const tick=()=>{
+        if(state.game!==g || !g.timerRunning)return;
+        const left=Math.ceil(timerRemainingMs(g)/1000);
+        if(left===0){
+          g.timerLeft=0;
+          stopTimer();
           updateTimerDisplay();
-          if (state.game.timerLeft <= 0) {
-            stopTimer();
-            playSound('drama');
-            showToast('⏰ หมดเวลาเล่าเรื่องแล้ว! รีบลงการ์ดเลย!');
+          if(!g.isGuestView) {
+            warnTimerExpired();
+            broadcastTimerSync(true);
           }
-        }, 1000);
+          return;
+        }
+        if(g.timerLeft!==left){
+          g.timerLeft=left;
+          updateTimerDisplay();
+          if(rt.role==='host' && left%5===0)checkpointRoom();
+        }
+      };
+      timerInterval=setInterval(tick,200);
+      tick();
+    }
+
+    function executeToggleTimer() {
+      const g=state.game;
+      if(!g || g.finished || g.climax?.roundsLeft<=0 || state.config.timerSeconds<=0)return;
+      if(g.timerRunning){
+        g.timerLeft=Math.ceil(timerRemainingMs(g)/1000);
+        stopTimer();
+      }else{
+        if(rt.role==='host' && (!online() || !rt.ready ||
+          rt.roster.some(r=>r.offline && r.peerId===g.players[g.currentTurn].peerId)))
+          return showToast('รอให้คนที่ถึงตากลับเข้าห้องก่อนเริ่มจับเวลา');
+        if(g.timerLeft<=0)g.timerLeft=state.config.timerSeconds;
+        g.timerDeadline=Date.now()+g.timerLeft*1000;
+        g.timerRunning=true;
+        syncLocalTimerLoop();
       }
+      updateTimerDisplay();
+      broadcastTimerSync();
+    }
+
+    function toggleTimer(){
+      if(!rt.isSpectator)sendToHostOrExec({type:'timer_toggle'},executeToggleTimer);
     }
 
     function buildStoryText() {
@@ -4325,6 +4826,10 @@
         : 'จบเรื่องแบบฟรีสไตล์!';
 
       const listEl = document.getElementById('summary-timeline-list');
+      const readerEl = document.getElementById('summary-story-reader');
+      const btnModeCards = document.getElementById('btn-summary-mode-cards');
+      const btnModeStory = document.getElementById('btn-summary-mode-story');
+
       listEl.innerHTML = g.timeline.length
         ? g.timeline.map((t, i) => `
             <div class="p-2 rounded-xl bg-white border border-slate-100">
@@ -4335,14 +4840,53 @@
           `).join('')
         : '<div class="text-slate-500 text-xs">ยังไม่มีการ์ดที่ลงในรอบนี้</div>';
 
-      // Count votes
-      const counts = new Array(g.players.length).fill(0);
-      Object.values(g.mvpVotes || {}).forEach((idx) => {
-        if (counts[idx] !== undefined) counts[idx] += 1;
-      });
-      const myVoterId = rt.myPeerId || 'local-voter';
-      const myChoice = g.mvpVotes ? g.mvpVotes[myVoterId] : undefined;
+      if (readerEl) {
+        const hasAnyNotes = g.timeline.some((t) => t.note && t.note.trim());
+        const storyHeader = `
+          <div class="pb-2 border-b border-slate-100 space-y-1">
+            <div class="text-xs font-extrabold text-[#A82C6D]">${escapeHtml(g.charA.name)} × ${escapeHtml(g.charB.name)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(g.relationship)} · ${escapeHtml(g.location)} · ${escapeHtml(g.situation)}</div>
+          </div>
+        `;
+        if (!g.timeline.length) {
+          readerEl.innerHTML = storyHeader + '<p class="text-xs text-slate-500">ยังไม่มีเนื้อเรื่องที่ลงในรอบนี้</p>';
+        } else if (!hasAnyNotes) {
+          readerEl.innerHTML = storyHeader +
+            '<p class="text-xs text-slate-500 mb-2">รอบนี้ไม่ได้พิมพ์ข้อความไว้ ระบบจึงร้อยเรียงลำดับการ์ดให้แทนครับ:</p>' +
+            '<p class="leading-7 text-sm">' +
+            g.timeline.map((t) => `<span class="inline-block px-2 py-0.5 mr-1 mb-1 rounded-md bg-slate-100 font-semibold text-xs">${escapeHtml(t.card.text)}</span>`).join(' → ') +
+            '</p>';
+        } else {
+          const paragraphs = g.timeline.map((t) => {
+            if (t.note && t.note.trim()) {
+              return `<p class="leading-7"><span class="inline-block px-1.5 py-0.5 mr-1.5 rounded bg-pink-50 text-pink-700 text-[10px] font-bold align-middle">${escapeHtml(t.card.text)}</span>${escapeHtml(t.note.trim())} <span class="text-[10px] text-slate-400">(${escapeHtml(t.playerName)})</span></p>`;
+            }
+            return `<p class="text-xs text-slate-400 italic">[${escapeHtml(t.playerName)} ลงการ์ด: ${escapeHtml(t.card.text)}]</p>`;
+          }).join('');
+          readerEl.innerHTML = storyHeader + `<div class="space-y-2.5">${paragraphs}</div>`;
+        }
+      }
 
+      const setSummaryTab = (mode) => {
+        if (!readerEl || !btnModeCards || !btnModeStory) return;
+        const isStory = mode === 'story';
+        listEl.classList.toggle('hidden', isStory);
+        readerEl.classList.toggle('hidden', !isStory);
+        btnModeCards.className = !isStory
+          ? 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#281822] text-white transition'
+          : 'px-2.5 py-1 rounded-md text-[11px] font-bold text-[#5C4352] hover:text-[#281822] transition';
+        btnModeStory.className = isStory
+          ? 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#A82C6D] text-white transition'
+          : 'px-2.5 py-1 rounded-md text-[11px] font-bold text-[#5C4352] hover:text-[#281822] transition';
+      };
+      if (btnModeCards) btnModeCards.onclick = () => setSummaryTab('cards');
+      if (btnModeStory) btnModeStory.onclick = () => setSummaryTab('story');
+      setSummaryTab('cards');
+
+      const counts = g.isGuestView ? g.mvpVoteCounts.slice() : new Array(g.players.length).fill(0);
+      if(!g.isGuestView) Object.values(g.mvpVotes||{}).forEach(i=>{if(counts[i]!==undefined)counts[i]++;});
+      const myVoterId=rt.myPeerId||'local-voter';
+      const myChoice=g.isGuestView?g.myMvpChoice:g.mvpVotes?.[myVoterId];
       const mvpWrap = document.getElementById('mvp-buttons');
       mvpWrap.innerHTML = '';
       g.players.forEach((p, idx) => {
@@ -4355,6 +4899,7 @@
         btn.addEventListener('click', () => {
           sendToHostOrExec({ type: 'vote_mvp', targetIdx: idx }, () => executeVoteMvp(myVoterId, idx));
         });
+        btn.disabled=rt.isSpectator;
         mvpWrap.appendChild(btn);
       });
 
@@ -4370,7 +4915,7 @@
 
       document.getElementById('btn-summary-restart').classList.toggle('hidden', state.config.mode === 'realtime' && rt.role === 'guest');
       document.getElementById('modal-summary').classList.remove('hidden');
-      lucide.createIcons();
+      window.lucide?.createIcons();
     }
 
     // =========================================================================
@@ -4426,7 +4971,7 @@
                 <div class="flex items-start gap-2.5">
                   ${avatarSrc
                     ? `<button type="button" data-lib-zoom="${item.id}" class="lib-zoom-btn w-16 h-16 rounded-2xl overflow-hidden bg-slate-100 border border-pink-200 shadow-sm shrink-0 hover:scale-105 transition cursor-pointer">
-                         <img src="${avatarSrc}" alt="${escapeHtml(item.name)}" loading="lazy" class="w-full h-full object-cover" />
+                         <img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(item.name)}" loading="lazy" class="w-full h-full object-cover" />
                        </button>`
                     : `<div class="w-14 h-14 rounded-2xl bg-pink-50 flex items-center justify-center text-2xl shrink-0">${item.emoji || '✨'}</div>`
                   }
@@ -4512,7 +5057,7 @@
       document.getElementById('btn-sound').addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         document.getElementById('btn-sound').innerHTML = `<i data-lucide="${soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
-        lucide.createIcons();
+        window.lucide?.createIcons();
         showToast(soundEnabled ? 'เปิดเสียงเอฟเฟกต์แล้ว' : 'ปิดเสียงเอฟเฟกต์แล้ว');
       });
 
@@ -4526,31 +5071,25 @@
 
       // Modes
       document.getElementById('mode-realtime').addEventListener('click', () => { state.config.mode = 'realtime'; renderSetupView(); });
-      document.getElementById('mode-passplay').addEventListener('click', () => { state.config.mode = 'passplay'; renderSetupView(); });
+      document.getElementById('mode-passplay').addEventListener('click', () => {
+        if(rt.role || pending)return showToast('ออกจากห้องออนไลน์ก่อนสลับไปเล่นเครื่องเดียว');
+        state.config.mode = 'passplay'; renderSetupView();
+      });
 
       // Realtime Lobby buttons
-      document.getElementById('btn-rt-host').addEventListener('click', createRealtimeHost);
+      document.getElementById('btn-rt-host').addEventListener('click', ()=>createRealtimeHost());
       document.getElementById('btn-rt-join').addEventListener('click', () => joinRealtimeRoom({ isSpectator: false }));
       const spectateBtn = document.getElementById('btn-rt-spectate');
       if (spectateBtn) spectateBtn.addEventListener('click', () => joinRealtimeRoom({ isSpectator: true }));
       const switchRoleBtn = document.getElementById('btn-rt-switch-role');
       if (switchRoleBtn) {
         switchRoleBtn.addEventListener('click', () => {
-          if (rt.role === 'guest' && rt.hostConn && rt.hostConn.open && !state.game) {
+          if (rt.role === 'guest' && rt.ready && rt.hostConn && rt.hostConn.open && !state.game) {
             rt.hostConn.send({ type: 'switch_role', wantSpectator: !rt.isSpectator });
           }
         });
       }
-      document.getElementById('btn-rt-leave').addEventListener('click', () => {
-        rt.intentionalLeave = true;
-        clearGuestSession();
-        if (rt.role === 'guest' && rt.hostConn && rt.hostConn.open) {
-          try { rt.hostConn.send({ type: 'leave' }); } catch (e) {}
-        }
-        cleanupPeer(false);
-        showToast('ออกจากห้องออนไลน์แล้ว');
-        renderSetupView();
-      });
+      document.getElementById('btn-rt-leave').addEventListener('click',leaveRoom);
       document.getElementById('btn-rt-copy-link').addEventListener('click', () => {
         const baseUrl = window.location.href.split('?')[0];
         const canLink = baseUrl.startsWith('http://') || baseUrl.startsWith('https://');
@@ -4594,7 +5133,9 @@
         const isHidden = body.classList.toggle('hidden');
         if (chev) chev.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
       });
-      document.getElementById('btn-start-game').addEventListener('click', startNewGame);
+      document.getElementById('btn-start-game').addEventListener('click',()=>{
+        if(rt.role==='host' && state.game && !state.game.finished)switchView('play');else startNewGame();
+      });
       document.getElementById('btn-go-setup').addEventListener('click', () => switchView('setup'));
 
       // Play Table Actions
@@ -4616,7 +5157,7 @@
           const sfx = btn.dataset.sfx;
           playSound(sfx);
           if (state.config.mode === 'realtime') {
-            if (rt.role === 'guest' && rt.hostConn && rt.hostConn.open) {
+            if (rt.role === 'guest' && rt.ready && rt.hostConn && rt.hostConn.open) {
               rt.hostConn.send({ type: 'sfx', sfx });
             } else if (rt.role === 'host') {
               const labelMap = { heartbeat: '💓 ใจเต้นตึกตัก', drama: '⚡ ดราม่าตึงๆ', squee: '✨ ฟินจิกหมอน', plot: '🎭 พล็อตทวิสต์!' };
@@ -4722,53 +5263,77 @@
       });
     }
 
-    // Guard against accidental refresh / back-swipe while inside an online room
-    window.addEventListener('beforeunload', (e) => {
-      if (rt.role === 'host' || rt.role === 'guest') {
-        e.preventDefault();
-        e.returnValue = '';
+    // Save synchronously on state changes and before a page may be discarded.
+    window.addEventListener('beforeunload',e=>{
+      if(rt.role && !rt.intentionalLeave){
+        checkpointRoom();
+        e.preventDefault();e.returnValue='';
       }
     });
-
-    // Mobile tab-switch recovery: reconnect automatically when returning to the browser
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden || rt.intentionalLeave) return;
-      if (rt.role === 'guest' && rt.roomCode) {
-        const connOpen = rt.hostConn && rt.hostConn.open;
-        if (!connOpen && !rt.reconnecting) {
-          joinRealtimeRoom({ isReconnect: true, code: rt.roomCode, name: rt.myName, isSpectator: rt.isSpectator });
-        }
+    window.addEventListener('pagehide',e=>{
+      checkpointRoom();
+      if(e.persisted && rt.role==='host'){
+        pauseForDrop();checkpointRoom();
+        // Release the active room while the document is held in the back/forward cache.
+        retireTransport();
+        if(lockRelease){lockRelease();lockRelease=null;}
       }
     });
-
-    // Boot + Auto-detect ?room=CODE invite link OR auto-rejoin previous seat after accidental refresh
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('pageshow',e=>{
+      if(e.persisted && rt.role==='host'){location.reload();return;}
+      onResume();
+    });
+    window.addEventListener('offline',()=>{
+      if(!rt.role)return;
+      pauseForDrop();
+      setConnectionMessage('อินเทอร์เน็ตขาดหาย พักเวลาไว้ก่อน ระบบจะต่อกลับห้อง '+rt.roomCode+' ให้อัตโนมัติ');
+      checkpointRoom();
+    });
+    window.addEventListener('online',onResume);
+    document.addEventListener('visibilitychange',()=>{
+      if(!rt.role)return;
+      if(rt.role==='host')syncWakeLock();
+      if(document.hidden)checkpointRoom();else onResume();
+    });
+    window.addEventListener('DOMContentLoaded',()=>{
       initEvents();
-      let autoRejoined = false;
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const roomParam = (params.get('room') || '').trim().toUpperCase();
-        const savedSess = loadGuestSession();
-
-        if (savedSess && (!roomParam || roomParam === savedSess.roomCode)) {
-          state.config.mode = 'realtime';
-          document.getElementById('rt-nickname').value = savedSess.name;
-          document.getElementById('rt-join-code').value = savedSess.roomCode;
-          autoRejoined = true;
-          setTimeout(() => {
-            joinRealtimeRoom({ isReconnect: true, code: savedSess.roomCode, name: savedSess.name, isSpectator: !!savedSess.isSpectator });
-          }, 350);
-        } else if (roomParam) {
-          state.config.mode = 'realtime';
-          document.getElementById('rt-join-code').value = roomParam;
-          setRtStatus(`พบลิงก์ชวนเข้าห้อง ${roomParam} — พิมพ์ชื่อเล่นด้านบนแล้วกดปุ่ม "เข้าห้อง" ได้เลย!`);
+      elById('keep-awake').onclick=()=>{keepAwake=!keepAwake;syncWakeLock();};
+      elById('net-lobby').onclick=()=>switchView('setup');
+      elById('net-retry').onclick=forceRetry;
+      elById('net-exit').onclick=leaveRoom;
+      elById('net-backup').onclick=downloadHostCopy;
+      elById('net-change').onclick=changeRoomCode;
+      elById('save-host-copy').onclick=downloadHostCopy;
+      elById('save-previous').onclick=downloadHostCopy;
+      elById('open-copy').onchange=importHostCopy;
+      elById('restore-host').onclick=()=>{
+        const copy=readHostCopy();
+        if(copy)createRealtimeHost(copy);
+      };
+      elById('drop-copy').onclick=()=>{
+        if(!rt.role && confirm('ลบเซฟห้องล่าสุดจากเบราว์เซอร์นี้หรือไม่ ถ้าไม่มีไฟล์สำรองจะเปิดเกมที่ค้างไว้ไม่ได้อีก')){
+          try{localStorage.removeItem(HOST_SAVE_KEY);sessionStorage.removeItem(HOST_TAB_KEY);}catch(_){}
+          showRestorePanel();
         }
-      } catch (e) {}
-      switchView('setup');
-      updateHeaderConnPill();
-      lucide.createIcons();
+      };
+      elById('resume-table').onclick=()=>switchView('play');
+      const invite=String(new URLSearchParams(location.search).get('room')||'').toUpperCase().trim();
+      const saved=loadGuestSession(), copy=readHostCopy();
+      let tab='';
+      try{tab=sessionStorage.getItem(HOST_TAB_KEY);}catch(_){}
+      switchView('setup');updateHeaderConnPill();refreshNotice();
+      if(copy && copy.roomUid===tab && (!invite||invite===copy.code)){
+        createRealtimeHost(copy);
+      }else if(saved && validCode(saved.roomCode)&&(!invite||invite===saved.roomCode)){
+        elById('rt-nickname').value=saved.name;
+        elById('rt-join-code').value=saved.roomCode;
+        joinRealtimeRoom({isReconnect:true,code:saved.roomCode,name:saved.name,isSpectator:!!saved.isSpectator,roomUid:saved.roomUid});
+      }else if(validCode(invite)){
+        elById('rt-join-code').value=invite;
+        setRtStatus('ลิงก์เชิญเข้าห้อง '+invite+' • กรอกชื่อเล่นแล้วกดเข้าห้อง');
+      }
     });
-  
+
     // =========================================================================
     // DARK MODE TOGGLE (PER-DEVICE PERSISTENCE)
     // =========================================================================
@@ -4779,7 +5344,7 @@
       if (btn) {
         btn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
         btn.title = isDark ? 'สลับเป็นโหมดสว่าง' : 'สลับเป็นโหมดมืด (ถนอมสายตา)';
-        if (window.lucide) lucide.createIcons();
+        if (window.lucide) window.lucide?.createIcons();
       }
     }
     (function initTheme() {
